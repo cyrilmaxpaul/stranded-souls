@@ -26,6 +26,7 @@ func _ready() -> void:
 	_content.name = "Content"
 	add_child(_content)
 	_populate()
+	_decorate()
 	_setup_quest()
 	QuestManager.objective_added.connect(_on_objective_added)
 	InventoryManager.item_added.connect(_on_item_added)
@@ -119,6 +120,21 @@ func _populate() -> void:
 	var raft := Raft.instantiate()
 	raft.position = Vector3(12, 0, 12)
 	_content.add_child(raft)
+
+
+func _decorate() -> void:
+	Scenery.add_water(self, 260.0)
+	var keep := [
+		Vector3(0, 0, 10), Vector3(-6, 0, 10), Vector3(12, 0, 12),
+		Vector3(-6, 0, -11), Vector3(0, 0, -11), Vector3(6, 0, -11),
+		Vector3(0, 0, -15), Vector3(0, 0, -24), Vector3(-7, 0, -2), Vector3(7, 0, -4),
+	]
+	var lo := Vector2(-33, -38)
+	var hi := Vector2(33, 20)
+	Scenery.scatter(_content, "tree", 30, lo, hi, keep, 4.0)
+	Scenery.scatter(_content, "rock", 16, lo, hi, keep, 3.5)
+	Scenery.scatter(_content, "bush", 36, lo, hi, keep, 2.5)
+	Scenery.scatter(_content, "grass", 48, lo, hi, keep, 1.5)
 
 
 func _spawn_boar(pos: Vector3) -> void:

@@ -3,6 +3,8 @@ extends Area3D
 ## Configured by launch(); flies straight, damages the first Hurtbox it hits, then
 ## optionally applies a damage-over-time (poison/burn) and frees itself.
 
+const GRAVITY := 20.0
+
 @export var speed: float = 25.0
 @export var damage: float = 15.0
 @export var dot_damage: float = 0.0
@@ -10,7 +12,8 @@ extends Area3D
 @export var lifetime: float = 4.0
 @export var damage_type: String = "normal"
 
-var _direction: Vector3 = Vector3.FORWARD
+var _velocity: Vector3 = Vector3.ZERO
+var _use_gravity: bool = false
 var _source: Node = null
 var _alive: float = 0.0
 
@@ -20,10 +23,23 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 
-## Fire from a position toward a direction, inheriting a weapon's stats.
+## Straight-line shot (e.g. a gun bullet).
 func launch(from: Vector3, dir: Vector3, weapon: Weapon = null, source: Node = null) -> void:
+	_apply_weapon(weapon, source, from)
 	global_position = from
-	_direction = dir.normalized()
+	_velocity = dir.normalized() * speed
+	_use_gravity = false
+
+
+## Arcing throw (stone/dart/molotov): pass the full initial velocity vector.
+func launch_arc(from: Vector3, initial_velocity: Vector3, weapon: Weapon = null, source: Node = null) -> void:
+	_apply_weapon(weapon, source, from)
+	global_position = from
+	_velocity = initial_velocity
+	_use_gravity = true
+
+
+func _apply_weapon(weapon: Weapon, source: Node, from: Vector3) -> void:
 	_source = source
 	if weapon:
 		damage = weapon.damage
@@ -34,9 +50,12 @@ func launch(from: Vector3, dir: Vector3, weapon: Weapon = null, source: Node = n
 
 
 func _physics_process(delta: float) -> void:
-	global_position += _direction * speed * delta
+	if _use_gravity:
+		_velocity.y -= GRAVITY * delta
+	global_position += _velocity * delta
 	_alive += delta
-	if _alive >= lifetime:
+	# Arced throws also despawn when they hit the ground plane.
+	if _alive >= lifetime or (_use_gravity and global_position.y <= 0.05):
 		queue_free()
 
 

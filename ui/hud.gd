@@ -62,17 +62,15 @@ func _build() -> void:
 	_credits_label.position = Vector2(24, 40)
 	add_child(_credits_label)
 
-	# --- Top-right minimap placeholder ---
-	var minimap := Panel.new()
+	# --- Top-right minimap (click to open the full map; also Map button / M key) ---
+	var minimap := Button.new()
 	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	minimap.position = Vector2(-152, 16)
 	minimap.custom_minimum_size = Vector2(128, 128)
-	minimap.size = Vector2(128, 128)
+	minimap.text = "MAP\n(tap)"
+	minimap.focus_mode = Control.FOCUS_NONE
+	minimap.pressed.connect(_on_minimap_pressed)
 	add_child(minimap)
-	var mm_label := Label.new()
-	mm_label.text = "MAP"
-	mm_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	minimap.add_child(mm_label)
 
 	# --- Interaction prompt (just above the quick slots) ---
 	_interact_label = Label.new()
@@ -185,6 +183,11 @@ func set_objective_text(text: String) -> void:
 func set_interact_prompt(text: String) -> void:
 	if _interact_label:
 		_interact_label.text = text
+
+
+func _on_minimap_pressed() -> void:
+	if GameManager.state == GameManager.GameState.PLAYING:
+		UIManager.toggle_screen("map")
 
 
 func _on_credits_changed(amount: int) -> void:

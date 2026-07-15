@@ -76,16 +76,16 @@ func _build_action_buttons() -> void:
 		["switch_character", "Swap"],
 	]
 	var grid := GridContainer.new()
-	grid.columns = 3
+	grid.columns = 4  # 4 wide keeps all 11 buttons on screen (was 3 -> Map/Swap fell off the bottom)
 	grid.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	grid.position = Vector2(-280, -220)
+	grid.position = Vector2(-336, -200)
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	add_child(grid)
 	for a in actions:
 		var b := Button.new()
 		b.text = a[1]
-		b.custom_minimum_size = Vector2(80, 60)
+		b.custom_minimum_size = Vector2(76, 52)
 		b.focus_mode = Control.FOCUS_NONE
 		var action_name: String = a[0]
 		b.button_down.connect(func(): _inject(action_name, true))

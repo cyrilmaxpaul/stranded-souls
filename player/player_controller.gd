@@ -44,6 +44,12 @@ var _nearby_interactables: Array[Node] = []
 var _current_prompt_target: Node = null
 var _weapon_pivot: Node3D
 var _weapon_mesh: MeshInstance3D
+var _aiming: bool = false
+var _aim_marker: MeshInstance3D
+
+const THROW_SPEED := 15.0
+const THROW_UP := 6.5
+const THROW_GRAVITY := 20.0
 
 
 func _ready() -> void:
@@ -67,8 +73,28 @@ func _ready() -> void:
 		stats.died.connect(_on_died)
 	_apply_character_color()
 	_build_weapon_mesh()
+	_build_aim_marker()
 	InventoryManager.inventory_changed.connect(_update_weapon_visual)
 	_update_weapon_visual()
+
+
+## A flat ring that previews where a thrown stone will land while aiming.
+func _build_aim_marker() -> void:
+	_aim_marker = MeshInstance3D.new()
+	_aim_marker.top_level = true
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.55
+	cyl.bottom_radius = 0.55
+	cyl.height = 0.06
+	_aim_marker.mesh = cyl
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1, 0.9, 0.2, 0.7)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.emission_enabled = true
+	mat.emission = Color(1, 0.8, 0.1)
+	_aim_marker.material_override = mat
+	_aim_marker.visible = false
+	add_child(_aim_marker)
 
 
 ## A placeholder "held weapon" box in the hand — shown when a melee weapon is
@@ -133,7 +159,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("attack_heavy"):
 		_try_attack(true)
 	elif event.is_action_pressed("throw"):
-		_try_throw()
+		_start_aim()
+	elif event.is_action_released("throw"):
+		_release_throw()
 	elif event.is_action_pressed("interact"):
 		_try_interact()
 	elif event.is_action_pressed("switch_character"):
@@ -149,6 +177,10 @@ func _physics_process(delta: float) -> void:
 	if GameManager.state != GameManager.GameState.PLAYING or stats == null:
 		_update_interact_prompt()
 		return
+	is_crouching = Input.is_action_pressed("crouch")
+	_apply_crouch_visual(delta)
+	if _aiming:
+		_update_aim()
 	_process_hunger(delta)
 
 	if not is_on_floor():
@@ -204,7 +236,6 @@ func _move_free(delta: float) -> void:
 	if sprinting and not stats.use_stamina(SPRINT_STAMINA_PER_SEC * delta):
 		sprinting = false
 	var speed: float = stats.sprint_speed if sprinting else stats.move_speed
-	is_crouching = Input.is_action_pressed("crouch")
 	if is_crouching:
 		speed *= 0.5
 
@@ -217,6 +248,14 @@ func _move_free(delta: float) -> void:
 func _face_direction(dir: Vector3, delta: float) -> void:
 	var target := atan2(dir.x, dir.z)
 	visual.rotation.y = lerp_angle(visual.rotation.y, target, 14.0 * delta)
+
+
+## Visible crouch: squash the visual and lower the camera target.
+func _apply_crouch_visual(delta: float) -> void:
+	var target_scale := 0.6 if is_crouching else 1.0
+	visual.scale.y = lerpf(visual.scale.y, target_scale, 12.0 * delta)
+	var target_h := 1.35 if is_crouching else 2.0
+	camera_pivot.position.y = lerpf(camera_pivot.position.y, target_h, 10.0 * delta)
 
 
 func _move_auto_runner(delta: float) -> void:
@@ -316,19 +355,60 @@ func _swing_feedback() -> void:
 		st.tween_property(_weapon_pivot, "rotation:x", deg_to_rad(-25), 0.16)
 
 
-func _try_throw() -> void:
+## Hold Throw to aim (shows the landing marker); release to throw the stone.
+func _start_aim() -> void:
 	if not InventoryManager.has_item("stone"):
 		UIManager.notice("No stones to throw")
 		return
+	_aiming = true
+	_aim_marker.visible = true
+
+
+func _release_throw() -> void:
+	if not _aiming:
+		return
+	_aiming = false
+	_aim_marker.visible = false
+	if not InventoryManager.has_item("stone"):
+		return
 	InventoryManager.remove_item("stone", 1)
-	_auto_face_enemy()
+	var vecs := _throw_vectors()
 	var proj_scene: PackedScene = load("res://combat/projectile.tscn")
 	var proj := proj_scene.instantiate()
 	get_tree().current_scene.add_child(proj)
-	var origin := global_position + Vector3(0, 1.2, 0) + (-visual.global_transform.basis.z)
 	var stone_weapon: Weapon = InventoryManager.get_weapon_data("stone")
-	proj.launch(origin, -visual.global_transform.basis.z, stone_weapon, self)
+	proj.launch_arc(vecs[0], vecs[1], stone_weapon, self)
 	AudioManager.play_sfx("res://audio/sfx/throw.wav")
+
+
+## [origin, initial_velocity] for a thrown stone, aimed along the camera facing.
+func _throw_vectors() -> Array:
+	var b := camera.global_transform.basis
+	var fwd := -b.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var origin := global_position + Vector3(0, 1.3, 0) + fwd * 0.6
+	var v0 := fwd * THROW_SPEED + Vector3.UP * THROW_UP
+	return [origin, v0]
+
+
+func _predict_landing(origin: Vector3, v0: Vector3) -> Vector3:
+	# Solve origin.y + v0.y*t - 0.5*g*t^2 = 0 for the positive root (ground y=0).
+	var a := -0.5 * THROW_GRAVITY
+	var disc := v0.y * v0.y - 4.0 * a * origin.y
+	if disc < 0.0:
+		return origin
+	var t1 := (-v0.y + sqrt(disc)) / (2.0 * a)
+	var t2 := (-v0.y - sqrt(disc)) / (2.0 * a)
+	var t := maxf(t1, t2)
+	if t <= 0.0:
+		return origin
+	return Vector3(origin.x + v0.x * t, 0.06, origin.z + v0.z * t)
+
+
+func _update_aim() -> void:
+	var vecs := _throw_vectors()
+	_aim_marker.global_position = _predict_landing(vecs[0], vecs[1])
 
 
 func _try_interact() -> void:

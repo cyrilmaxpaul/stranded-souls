@@ -41,6 +41,7 @@ func _ready() -> void:
 	_content.name = "Content"
 	add_child(_content)
 	_populate()
+	_decorate()
 	_setup_quest()
 	GameManager.game_state_changed.connect(_on_game_state_changed)
 	GameManager.set_checkpoint(Vector3(0, 1, 8))
@@ -166,6 +167,20 @@ func _populate() -> void:
 	var cf2 := Campfire.instantiate()
 	cf2.position = Vector3(20, 0, 2)
 	_content.add_child(cf2)
+
+
+func _decorate() -> void:
+	Scenery.add_water(self, 260.0)
+	var keep := [
+		Vector3(0, 0, 8), Vector3(0, 0, 0), Vector3(30, 0, -6), Vector3(26, 0, -2),
+		Vector3(-4, 0, 6), Vector3(20, 0, 2),
+	]
+	var lo := Vector2(-34, -46)
+	var hi := Vector2(40, 15)
+	Scenery.scatter(_content, "tree", 28, lo, hi, keep, 4.0)
+	Scenery.scatter(_content, "rock", 16, lo, hi, keep, 3.5)
+	Scenery.scatter(_content, "bush", 34, lo, hi, keep, 2.5)
+	Scenery.scatter(_content, "grass", 46, lo, hi, keep, 1.5)
 
 
 func _spawn_item(id: String, qty: int, pos: Vector3) -> void:
