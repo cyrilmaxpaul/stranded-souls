@@ -230,8 +230,23 @@ func _die() -> void:
 
 
 func _drop_loot() -> void:
+	if loot_table.is_empty():
+		return
+	var scene: PackedScene = load("res://items/world_item.tscn")
+	var host := get_tree().current_scene
+	if host == null:
+		return
+	var i := 0
 	for item_id in loot_table:
-		InventoryManager.add_item(item_id, int(loot_table[item_id]))
+		var it := scene.instantiate()
+		it.item_id = item_id
+		it.quantity = int(loot_table[item_id])
+		# Scatter the drops around the body so they're visible and pickable.
+		var ang := float(i) * 2.2
+		it.position = global_position + Vector3(cos(ang) * 0.9, 0.7, sin(ang) * 0.9)
+		host.add_child(it)
+		i += 1
+	UIManager.notice("%s dropped loot — grab it!" % enemy_name)
 
 
 func _change_state(new_state: int) -> void:

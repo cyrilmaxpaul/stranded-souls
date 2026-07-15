@@ -45,3 +45,5 @@ func _on_level_changed(level_id: String) -> void:
 		player.global_position = spawn
 		player.velocity = Vector3.ZERO
 		GameManager.set_checkpoint(spawn)
+		if player.has_method("clear_interactions"):
+			player.clear_interactions()

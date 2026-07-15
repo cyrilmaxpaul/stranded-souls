@@ -7,16 +7,20 @@ extends Node3D
 const Enemy := preload("res://combat/enemy.tscn")
 const WorldItem := preload("res://items/world_item.tscn")
 const Campfire := preload("res://world/campfire.tscn")
+const Lever := preload("res://world/lever.tscn")
 
 const BOSS_MAX := 500.0
 const GRUNT_LOOT := {"ammo": 2, "gun_parts": 1}
 const BOSS_LOOT := {"yacht_key": 1}
+const GATE_OBJECTIVE := "Open the compound gate — only Mira can it (press T to switch)"
 
 var _content: Node3D
 var _boss: Node = null
 var _boss_phase: int = 1
 var _boss_engaged: bool = false
 var _ended: bool = false
+var _gate: Node3D
+var _gate_open: bool = false
 
 
 func _ready() -> void:
@@ -61,9 +65,14 @@ func _build_terrain() -> void:
 	# Two "peaks" for flavour.
 	_solid(Vector3(-22, 4, -20), Vector3(10, 10, 10), Color(0.4, 0.42, 0.45))
 	_solid(Vector3(22, 5, -24), Vector3(10, 12, 10), Color(0.4, 0.42, 0.45))
-	# Arena side walls.
-	_solid(Vector3(-16, 1.5, -34), Vector3(1, 4, 22), Color(0.35, 0.32, 0.32))
-	_solid(Vector3(16, 1.5, -34), Vector3(1, 4, 22), Color(0.35, 0.32, 0.32))
+	# Arena enclosure: side walls, back wall, and a front wall with a gated gap so
+	# the ONLY way into the boss arena is through the Mira-only gate.
+	var wall := Color(0.35, 0.32, 0.32)
+	_solid(Vector3(-16, 1.5, -34), Vector3(1, 4, 22), wall)     # left
+	_solid(Vector3(16, 1.5, -34), Vector3(1, 4, 22), wall)      # right
+	_solid(Vector3(0, 1.5, -45), Vector3(34, 4, 1), wall)       # back
+	_solid(Vector3(-10.5, 1.5, -23), Vector3(11, 4, 1), wall)   # front-left  (x -16..-5)
+	_solid(Vector3(10.5, 1.5, -23), Vector3(11, 4, 1), wall)    # front-right (x  5..16)
 
 
 func _solid(center: Vector3, size: Vector3, color: Color) -> StaticBody3D:
@@ -103,14 +112,27 @@ func _populate() -> void:
 	_spawn_item("mango", 2, Vector3(-10, 0.5, 6))
 	_spawn_item("bandages", 1, Vector3(10, 0.5, 4))
 	_spawn_item("stone", 3, Vector3(-4, 0.5, -6))
+	# Elevated loot on crates you jump onto.
+	_solid(Vector3(-12, 0.6, 4), Vector3(1.4, 1.2, 1.4), Color(0.5, 0.4, 0.25))
+	_spawn_item("gun_parts", 1, Vector3(-12, 1.7, 4))
+	_solid(Vector3(12, 0.6, -8), Vector3(1.4, 1.2, 1.4), Color(0.5, 0.4, 0.25))
+	_spawn_item("ammo", 3, Vector3(12, 1.7, -8))
+
+	# The compound gate (blocks the arena) + a Mira-only lever to open it.
+	_gate = _solid(Vector3(0, 1.5, -23), Vector3(10, 4, 1), Color(0.5, 0.4, 0.2))
+	var lever := Lever.instantiate()
+	lever.lever_id = 0
+	lever.position = Vector3(6, 0, -19)
+	lever.activated.connect(_on_gate_lever)
+	_content.add_child(lever)
 
 	# Boss (dormant until the player enters the arena).
 	_boss = Enemy.instantiate()
 	_boss.enemy_name = "Terrorist Leader"
 	_boss.max_health = BOSS_MAX
-	_boss.attack_damage = 25.0
-	_boss.move_speed = 3.5
-	_boss.attack_cooldown = 1.6
+	_boss.attack_damage = 45.0  # ~3 hits — you MUST dodge/block
+	_boss.move_speed = 3.6
+	_boss.attack_cooldown = 1.5
 	_boss.detection_radius = 1.0  # dormant
 	_boss.loot_table = BOSS_LOOT
 	_boss.position = Vector3(0, 0, -40)
@@ -136,8 +158,8 @@ func _spawn_grunt(pos: Vector3) -> void:
 	var e := Enemy.instantiate()
 	e.enemy_name = "Terrorist Grunt"
 	e.max_health = 100.0
-	e.attack_damage = 20.0
-	e.move_speed = 3.5
+	e.attack_damage = 22.0
+	e.move_speed = 3.6
 	e.detection_radius = 11.0
 	e.loot_table = GRUNT_LOOT
 	e.position = pos
@@ -158,9 +180,9 @@ func _decorate() -> void:
 		Vector3(0, 0, 14), Vector3(-6, 0, 12), Vector3(0, 0, -40),
 		Vector3(-6, 0, 0), Vector3(7, 0, -4), Vector3(0, 0, -12),
 	]
-	var lo := Vector2(-28, -30)
+	var lo := Vector2(-28, -20)  # keep scenery south of the arena gate
 	var hi := Vector2(28, 18)
-	Scenery.scatter(_content, "tree", 24, lo, hi, keep, 4.0)
+	Scenery.scatter(_content, "tree", 22, lo, hi, keep, 4.0)
 	Scenery.scatter(_content, "rock", 14, lo, hi, keep, 3.5)
 	Scenery.scatter(_content, "bush", 30, lo, hi, keep, 2.5)
 	Scenery.scatter(_content, "grass", 40, lo, hi, keep, 1.5)
@@ -208,6 +230,17 @@ func _play_reunion() -> void:
 	UIManager.notice("You can now switch freely between Kael and Mira (T / Swap).")
 
 
+func _on_gate_lever(_lever: Node) -> void:
+	if _gate_open:
+		return
+	_gate_open = true
+	if is_instance_valid(_gate):
+		_gate.queue_free()
+	QuestManager.complete_objective(GATE_OBJECTIVE)
+	AudioManager.play_sfx("res://audio/sfx/craft.wav")
+	UIManager.notice("The compound gate grinds open! Switch to Kael (T) for the fight.")
+
+
 func _on_arena_entered(body: Node) -> void:
 	if _boss_engaged or not body.is_in_group("player"):
 		return
@@ -227,7 +260,6 @@ func _boss_intro() -> void:
 	GameManager.end_cutscene()
 	if is_instance_valid(_boss):
 		_boss.detection_radius = 45.0  # engage
-	QuestManager.complete_objective("Fight through the compound to the boss arena")
 	QuestManager.add_objective("Defeat the Terrorist Leader")
 
 
@@ -258,8 +290,8 @@ func _play_ending() -> void:
 
 func _setup_quest() -> void:
 	QuestManager.set_main_quest("reunite_and_escape")
-	QuestManager.add_objective("Fight through the compound to the boss arena")
-	for rid in ["poison_dart", "stamina_shot", "health_tonic", "wooden_club", "stone_axe", "spear"]:
+	QuestManager.add_objective(GATE_OBJECTIVE)
+	for rid in ["poison_dart", "stamina_shot", "health_tonic", "wooden_club", "stone_axe", "spear", "gun", "ammo"]:
 		QuestManager.unlock_recipe(rid)
 
 

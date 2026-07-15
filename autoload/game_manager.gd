@@ -46,6 +46,7 @@ func _ready() -> void:
 func _ensure_input_actions() -> void:
 	_add_key_action("throw", KEY_G)
 	_add_key_action("toggle_map", KEY_M)
+	_add_key_action("aim", KEY_F)
 
 
 func _add_key_action(action: String, keycode: Key) -> void:
@@ -136,6 +137,7 @@ func toggle_pause() -> void:
 
 
 func begin_cutscene() -> void:
+	UIManager.set_interact_prompt("")  # don't let a world prompt linger over a cutscene
 	set_state(GameState.CUTSCENE)
 
 

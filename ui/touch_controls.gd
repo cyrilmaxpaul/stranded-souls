@@ -69,6 +69,7 @@ func _build_action_buttons() -> void:
 		["dodge", "Dodge"],
 		["interact", "Use"],
 		["throw", "Throw"],
+		["aim", "Aim"],
 		["block", "Block"],
 		["toggle_inventory", "Inv"],
 		["toggle_crafting", "Craft"],

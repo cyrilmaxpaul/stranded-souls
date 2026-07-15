@@ -9,6 +9,7 @@ signal damage_received(amount: float, source: Node)
 
 func receive_damage(amount: float, source: Node = null, _damage_type: String = "normal") -> void:
 	_spawn_number(amount)
+	Fx.blood(get_tree().current_scene, global_position + Vector3(0, 1.2, 0))
 	damage_received.emit(amount, source)
 
 

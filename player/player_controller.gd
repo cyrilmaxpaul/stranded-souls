@@ -46,10 +46,14 @@ var _weapon_pivot: Node3D
 var _weapon_mesh: MeshInstance3D
 var _aiming: bool = false
 var _aim_marker: MeshInstance3D
+var _gun_aiming: bool = false
+var _aim_line: MeshInstance3D
+var _aim_dot: MeshInstance3D
 
 const THROW_SPEED := 15.0
 const THROW_UP := 6.5
 const THROW_GRAVITY := 20.0
+const BULLET_SPEED := 55.0
 
 
 func _ready() -> void:
@@ -74,8 +78,35 @@ func _ready() -> void:
 	_apply_character_color()
 	_build_weapon_mesh()
 	_build_aim_marker()
+	_build_gun_aim()
 	InventoryManager.inventory_changed.connect(_update_weapon_visual)
 	_update_weapon_visual()
+
+
+## Straight aim line + reticle shown while aiming a gun (F).
+func _build_gun_aim() -> void:
+	_aim_line = MeshInstance3D.new()
+	_aim_line.top_level = true
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.05, 0.05, 1.0)
+	_aim_line.mesh = bm
+	var lmat := StandardMaterial3D.new()
+	lmat.albedo_color = Color(1.0, 0.3, 0.2)
+	lmat.emission_enabled = true
+	lmat.emission = Color(1.0, 0.2, 0.1)
+	_aim_line.material_override = lmat
+	_aim_line.visible = false
+	add_child(_aim_line)
+
+	_aim_dot = MeshInstance3D.new()
+	_aim_dot.top_level = true
+	var sm := SphereMesh.new()
+	sm.radius = 0.2
+	sm.height = 0.4
+	_aim_dot.mesh = sm
+	_aim_dot.material_override = lmat
+	_aim_dot.visible = false
+	add_child(_aim_dot)
 
 
 ## A flat ring that previews where a thrown stone will land while aiming.
@@ -115,7 +146,7 @@ func _build_weapon_mesh() -> void:
 func _update_weapon_visual() -> void:
 	if _weapon_mesh == null:
 		return
-	var w := InventoryManager.get_best_melee_weapon()
+	var w := InventoryManager.get_active_weapon()
 	if w == null:
 		_weapon_mesh.visible = false
 		return
@@ -134,6 +165,9 @@ func _on_character_switched(_id: String) -> void:
 	if stats:
 		stats.died.connect(_on_died)
 	_apply_character_color()
+	if _weapon_mesh:
+		_update_weapon_visual()
+	UIManager.notice("Now playing as %s" % (stats.display_name if stats else "?"))
 
 
 func _apply_character_color() -> void:
@@ -162,6 +196,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_start_aim()
 	elif event.is_action_released("throw"):
 		_release_throw()
+	elif event.is_action_pressed("aim"):
+		_start_gun_aim()
+	elif event.is_action_released("aim"):
+		_stop_gun_aim()
 	elif event.is_action_pressed("interact"):
 		_try_interact()
 	elif event.is_action_pressed("switch_character"):
@@ -181,6 +219,8 @@ func _physics_process(delta: float) -> void:
 	_apply_crouch_visual(delta)
 	if _aiming:
 		_update_aim()
+	if _gun_aiming:
+		_update_gun_aim()
 	_process_hunger(delta)
 
 	if not is_on_floor():
@@ -295,14 +335,19 @@ func _try_dodge() -> void:
 
 func current_melee_damage() -> float:
 	var base := stats.attack_power
-	var weapon := InventoryManager.get_best_melee_weapon()
-	if weapon:
+	var weapon := InventoryManager.get_active_weapon()
+	if weapon and not weapon.is_ranged():
 		return maxf(base, weapon.damage)
 	return base
 
 
 func _try_attack(heavy: bool) -> void:
 	if _is_attacking or stats == null:
+		return
+	# With a gun equipped, the attack button fires instead of swinging.
+	var active := InventoryManager.get_active_weapon()
+	if active and active.is_ranged():
+		_fire_gun(active)
 		return
 	if heavy and not stats.use_stamina(10.0):
 		return
@@ -411,6 +456,68 @@ func _update_aim() -> void:
 	_aim_marker.global_position = _predict_landing(vecs[0], vecs[1])
 
 
+# --- Gun ------------------------------------------------------------------
+
+## Muzzle origin + full 3D aim direction (camera facing, so you can aim up/down).
+func _gun_ray() -> Array:
+	var b := camera.global_transform.basis
+	var dir := (-b.z).normalized()
+	var origin := global_position + Vector3(0, 1.3, 0) + dir * 0.6
+	return [origin, dir]
+
+
+func _start_gun_aim() -> void:
+	var w := InventoryManager.get_active_weapon()
+	if w == null or not w.is_ranged():
+		UIManager.notice("Equip a gun (Quick Use) to aim")
+		return
+	_gun_aiming = true
+	_aim_line.visible = true
+	_aim_dot.visible = true
+
+
+func _stop_gun_aim() -> void:
+	_gun_aiming = false
+	_aim_line.visible = false
+	_aim_dot.visible = false
+
+
+func _update_gun_aim() -> void:
+	var r := _gun_ray()
+	var origin: Vector3 = r[0]
+	var dir: Vector3 = r[1]
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * 40.0, 1 | 16)
+	query.exclude = [get_rid()]
+	var hit := space.intersect_ray(query)
+	var end: Vector3 = hit.position if hit else origin + dir * 40.0
+	var dist := origin.distance_to(end)
+	_aim_line.global_position = origin + dir * dist * 0.5
+	if dist > 0.2:
+		_aim_line.look_at(end, Vector3.UP)
+	_aim_line.scale = Vector3(1, 1, dist)
+	_aim_dot.global_position = end
+
+
+func _fire_gun(weapon: Weapon) -> void:
+	if weapon.uses_ammo and not InventoryManager.has_item(weapon.ammo_item_id):
+		UIManager.notice("Out of ammo — craft Ammo from Gun Parts")
+		return
+	if weapon.uses_ammo:
+		InventoryManager.remove_item(weapon.ammo_item_id, 1)
+	var r := _gun_ray()
+	var origin: Vector3 = r[0]
+	var dir: Vector3 = r[1]
+	var proj_scene: PackedScene = load("res://combat/projectile.tscn")
+	var proj := proj_scene.instantiate()
+	proj.speed = BULLET_SPEED
+	get_tree().current_scene.add_child(proj)
+	proj.launch(origin, dir, weapon, self)
+	Fx.muzzle(get_tree().current_scene, origin)
+	CameraManager.punch_shake(0.08, 0.1)
+	AudioManager.play_sfx("res://audio/sfx/gunshot.wav")
+
+
 func _try_interact() -> void:
 	var target := _closest_interactable()
 	if target and target.has_method("interact"):
@@ -451,6 +558,14 @@ func _on_interactable_entered(node: Node) -> void:
 
 func _on_interactable_exited(node: Node) -> void:
 	_nearby_interactables.erase(node)
+
+
+## Called on level transitions so a prompt from the old level (e.g. "Escape on the
+## Raft") doesn't linger.
+func clear_interactions() -> void:
+	_nearby_interactables.clear()
+	_current_prompt_target = null
+	UIManager.set_interact_prompt("")
 
 
 # --- Damage / death --------------------------------------------------------

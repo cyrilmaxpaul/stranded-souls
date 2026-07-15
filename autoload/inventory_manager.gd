@@ -18,6 +18,9 @@ const QUICK_SLOT_COUNT := 4
 var max_weight: float = 60.0
 ## Universal trade currency (earned by selling, spent at stores).
 var credits: int = 0
+## Manually-equipped weapon id ("" = auto-pick best melee). Set by quick-using a
+## weapon. Read via get_active_weapon().
+var equipped_weapon_id: String = ""
 
 # item_id -> quantity
 var items: Dictionary = {}
@@ -66,6 +69,22 @@ func get_best_melee_weapon() -> Weapon:
 		if best == null or w.damage > best.damage:
 			best = w
 	return best
+
+
+## The weapon the player is actually wielding: the manually-equipped one if still
+## held, otherwise the best melee weapon (or null = fists).
+func get_active_weapon() -> Weapon:
+	if equipped_weapon_id != "" and has_item(equipped_weapon_id) and weapon_db.has(equipped_weapon_id):
+		return weapon_db[equipped_weapon_id]
+	return get_best_melee_weapon()
+
+
+func equip_weapon(weapon_id: String) -> bool:
+	if not weapon_db.has(weapon_id) or not has_item(weapon_id):
+		return false
+	equipped_weapon_id = weapon_id
+	inventory_changed.emit()
+	return true
 
 
 func _load_item_database() -> void:
@@ -201,6 +220,12 @@ func use_quick_slot(index: int) -> void:
 		return
 	var item_id := quick_slots[index]
 	if item_id.is_empty() or not has_item(item_id):
+		return
+	# A weapon in a quick slot equips/selects it instead of consuming it.
+	if weapon_db.has(item_id):
+		if equip_weapon(item_id):
+			var wdata := get_item_data(item_id)
+			UIManager.notice("Equipped %s" % (wdata.display_name if wdata else item_id))
 		return
 	var data := get_item_data(item_id)
 	if data and data.is_consumable():

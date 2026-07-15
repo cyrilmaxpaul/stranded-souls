@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://crafting/recipe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ammo"
+display_name = "Ammo"
+category = 0
+ingredients = {
+"gun_parts": 1
+}
+result_item_id = "ammo"
+result_quantity = 3
+craft_time = 1.5
+requires_station = false

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://crafting/recipe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "gun"
+display_name = "Gun"
+category = 0
+ingredients = {
+"gun_parts": 2,
+"gun_metal": 1
+}
+result_item_id = "gun"
+result_quantity = 1
+craft_time = 3.5
+requires_station = true

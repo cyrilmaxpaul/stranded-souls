@@ -21,7 +21,7 @@ const Campfire := preload("res://world/campfire.tscn")
 const OpeningCutscene := preload("res://world/opening_cutscene.gd")
 
 const SNAKE_LOOT := {"snake_skin": 1, "venom": 1, "fish": 1}
-const FISHERMAN_LOOT := {"fish": 1, "rope": 1, "knife": 1}
+const FISHERMAN_LOOT := {"fish": 1, "rope": 1, "knife": 1, "gun_parts": 1}
 
 const BOAT_PARTS := {"hull_patch": 1, "sail_cloth": 1, "oars": 1}
 
@@ -157,6 +157,11 @@ func _populate() -> void:
 	bench.position = Vector3(26, 0, -2)
 	_content.add_child(bench)
 
+	# Elevated collectibles on top of structures (jump up to grab them).
+	_spawn_item("first_aid_kit", 1, Vector3(0, 1.9, 0))    # on the wrecked ship
+	_spawn_item("bandages", 1, Vector3(30, 1.6, -6))       # on the store counter
+	_spawn_item("gun_metal", 1, Vector3(26, 1.5, -2))      # on the workbench
+
 	_spawn_enemy("Fisherman", 80.0, 15.0, 3.0, FISHERMAN_LOOT, 10.0, Vector3(24, 0, -12), Callable())
 	_spawn_enemy("Fisherman", 80.0, 15.0, 3.0, FISHERMAN_LOOT, 10.0, Vector3(32, 0, -14), Callable())
 
@@ -212,7 +217,7 @@ func _setup_quest() -> void:
 	QuestManager.set_main_quest("repair_boat")
 	QuestManager.add_objective("Search the wrecked boat")
 	# Make the starter recipes visible so crafting is usable this island.
-	for rid in ["wooden_club", "stone_axe", "spear", "poison_dart", "health_tonic", "stamina_shot"]:
+	for rid in ["wooden_club", "stone_axe", "spear", "poison_dart", "health_tonic", "stamina_shot", "gun", "ammo"]:
 		QuestManager.unlock_recipe(rid)
 
 

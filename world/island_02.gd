@@ -185,7 +185,7 @@ func _setup_quest() -> void:
 	QuestManager.add_objective("Solve the temple: pull all 3 levers (switch to Mira with T)")
 	QuestManager.add_objective("Collect the temple reward")
 	QuestManager.add_objective("Find the raft and escape to the reunion island")
-	for rid in ["poison_dart", "stamina_shot", "health_tonic", "wooden_club", "stone_axe", "spear"]:
+	for rid in ["poison_dart", "stamina_shot", "health_tonic", "wooden_club", "stone_axe", "spear", "gun", "ammo"]:
 		QuestManager.unlock_recipe(rid)
 
 
