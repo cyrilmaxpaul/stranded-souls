@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://world/lever.gd" id="1_lever"]
+
+[sub_resource type="BoxMesh" id="Box_lever"]
+size = Vector3(0.3, 1.0, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_lever"]
+size = Vector3(0.6, 1.0, 0.6)
+
+[node name="Lever" type="StaticBody3D"]
+collision_layer = 33
+collision_mask = 0
+script = ExtResource("1_lever")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("Box_lever")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("Shape_lever")

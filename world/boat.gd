@@ -58,7 +58,7 @@ func _try_repair() -> void:
 	_repaired = true
 	AudioManager.play_sfx("res://audio/sfx/craft.wav")
 	QuestManager.complete_objective("Trade at the village store for boat parts")
-	QuestManager.complete_objective("Repair the boat and leave the island")
+	QuestManager.complete_objective("Return to the Wrecked Ship and repair it (press E)")
 	repaired.emit()
 	_depart()
 

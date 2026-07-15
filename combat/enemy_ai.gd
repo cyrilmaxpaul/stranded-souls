@@ -106,7 +106,15 @@ func _distance_to_player() -> float:
 
 func _check_for_player() -> void:
 	var p := _get_player()
-	if p and global_position.distance_to(p.global_position) <= detection_radius:
+	if p == null:
+		return
+	# Crouching (with the character's stealth bonus) shrinks our detection radius.
+	var eff := detection_radius
+	if "is_crouching" in p and p.is_crouching:
+		var st := GameManager.get_active_stats()
+		var bonus := st.stealth_bonus if st else 0.0
+		eff = maxf(2.0, detection_radius - bonus - 2.0)
+	if global_position.distance_to(p.global_position) <= eff:
 		target = p
 		_enter_chase()
 

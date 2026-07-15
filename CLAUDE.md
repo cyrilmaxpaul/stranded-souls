@@ -142,12 +142,19 @@ Offset values are placeholders; tune them live in the editor.
 
 ## Roadmap (from the design doc's milestones)
 
-- **Phase 1 (done here):** core systems + placeholders.
-- **Phase 2:** Island 1 (Kael) — survival, snakes, store/trading, boat-repair quest,
-  opening cutscene.
-- **Phase 3:** Island 2 (Mira) — puzzles, stealth, temple.
-- **Phase 4:** Reunion island, character-switching gameplay, boss fight, full
-  cutscenes with lip-sync, audio, mobile optimization + export.
+- **Phase 1 (done):** core systems + placeholders.
+- **Phase 2 (done):** Island 1 (Kael) — survival, snakes, store/trading, boat-repair
+  quest, opening cutscene, weapons, autosave/campfires, labels, map.
+- **Phase 3 (done):** Island 2 (Mira) — stealth (crouch shrinks enemy detection),
+  3-lever temple puzzle (Mira-only), escape raft.
+- **Phase 4 (next):** Reunion island "island_final", free character switching, boss
+  fight, cutscenes with lip-sync, audio, mobile optimization + export.
+
+Level flow: `GameManager.change_level(id)` → `scenes/main.gd` frees the current
+level under WorldManager and instances `LEVELS[id]`, then respawns the persistent
+player at `level.get_spawn_point()`. Add a new island by dropping its `.tscn`/`.gd`
+under `world/` and registering it in `main.gd::LEVELS`. `"island_final"` is not
+built yet, so reaching it shows a "demo complete" message.
 
 When starting a new phase, build **one island completely** before templating others
 (design doc note #3), and commit after each major system.

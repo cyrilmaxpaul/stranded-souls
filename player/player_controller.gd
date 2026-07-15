@@ -33,6 +33,7 @@ const AUTO_RUN_SPEED := 9.0
 
 var stats: PlayerStats
 var external_move_input: Vector2 = Vector2.ZERO   # set by the touch joystick
+var is_crouching: bool = false                    # read by enemies for stealth
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 20.0)
 var _hunger_accum: float = 0.0
 var _is_dodging: bool = false
@@ -41,6 +42,8 @@ var _is_attacking: bool = false
 var _current_lane: int = 0
 var _nearby_interactables: Array[Node] = []
 var _current_prompt_target: Node = null
+var _weapon_pivot: Node3D
+var _weapon_mesh: MeshInstance3D
 
 
 func _ready() -> void:
@@ -63,6 +66,39 @@ func _ready() -> void:
 	if stats:
 		stats.died.connect(_on_died)
 	_apply_character_color()
+	_build_weapon_mesh()
+	InventoryManager.inventory_changed.connect(_update_weapon_visual)
+	_update_weapon_visual()
+
+
+## A placeholder "held weapon" box in the hand — shown when a melee weapon is
+## equipped, tinted to the weapon's colour, and swung during an attack.
+func _build_weapon_mesh() -> void:
+	_weapon_pivot = Node3D.new()
+	_weapon_pivot.position = Vector3(0.4, 1.15, 0.0)
+	_weapon_pivot.rotation.x = deg_to_rad(-25)
+	visual.add_child(_weapon_pivot)
+	_weapon_mesh = MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.12, 0.12, 0.85)
+	_weapon_mesh.mesh = bm
+	_weapon_mesh.position = Vector3(0, 0, -0.45)
+	_weapon_pivot.add_child(_weapon_mesh)
+
+
+func _update_weapon_visual() -> void:
+	if _weapon_mesh == null:
+		return
+	var w := InventoryManager.get_best_melee_weapon()
+	if w == null:
+		_weapon_mesh.visible = false
+		return
+	_weapon_mesh.visible = true
+	var data := InventoryManager.get_item_data(w.id)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = data.color if data else Color(0.6, 0.6, 0.6)
+	_weapon_mesh.material_override = mat
+	_weapon_mesh.scale = Vector3(1, 1, clampf(w.attack_range / 2.2, 0.8, 1.7))
 
 
 func _on_character_switched(_id: String) -> void:
@@ -168,7 +204,8 @@ func _move_free(delta: float) -> void:
 	if sprinting and not stats.use_stamina(SPRINT_STAMINA_PER_SEC * delta):
 		sprinting = false
 	var speed: float = stats.sprint_speed if sprinting else stats.move_speed
-	if Input.is_action_pressed("crouch"):
+	is_crouching = Input.is_action_pressed("crouch")
+	if is_crouching:
 		speed *= 0.5
 
 	velocity.x = dir.x * speed
@@ -266,10 +303,17 @@ func _nearest_enemy(max_dist: float) -> Node3D:
 
 
 func _swing_feedback() -> void:
-	# Quick forward "lunge" of the visual to sell the swing (no anim assets yet).
+	# Body lunge sells the effort; the held weapon swings in an arc if equipped
+	# (otherwise it's a bare-fist punch — lunge only).
 	var t := create_tween()
 	t.tween_property(body_mesh, "position:z", -0.35, 0.08)
 	t.tween_property(body_mesh, "position:z", 0.0, 0.14)
+	if _weapon_mesh and _weapon_mesh.visible and _weapon_pivot:
+		_weapon_pivot.rotation.x = deg_to_rad(-80)
+		var st := create_tween()
+		st.tween_property(_weapon_pivot, "rotation:x", deg_to_rad(45), 0.09)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		st.tween_property(_weapon_pivot, "rotation:x", deg_to_rad(-25), 0.16)
 
 
 func _try_throw() -> void:

@@ -23,8 +23,15 @@ const OpeningCutscene := preload("res://world/opening_cutscene.gd")
 const SNAKE_LOOT := {"snake_skin": 1, "venom": 1, "fish": 1}
 const FISHERMAN_LOOT := {"fish": 1, "rope": 1, "knife": 1}
 
+const BOAT_PARTS := {"hull_patch": 1, "sail_cloth": 1, "oars": 1}
+
 var _content: Node3D
 var _opening_started: bool = false
+var _parts_ready: bool = false
+
+
+func get_spawn_point() -> Vector3:
+	return Vector3(0, 1, 8)
 
 
 func _ready() -> void:
@@ -207,6 +214,18 @@ func _on_item_added(item_id: String, _qty: int) -> void:
 	var data := InventoryManager.get_item_data(item_id)
 	if data and data.category == ItemData.Category.WEAPON:
 		QuestManager.complete_objective("Gather sticks/stones and craft a weapon (press K)")
+	_check_boat_parts()
+
+
+## Once all three boat parts are in the pack, advance the objective so the player
+## knows to return to the wrecked ship and repair it.
+func _check_boat_parts() -> void:
+	if _parts_ready:
+		return
+	if InventoryManager.has_items(BOAT_PARTS):
+		_parts_ready = true
+		QuestManager.complete_objective("Trade at the village store for boat parts")
+		QuestManager.add_objective("Return to the Wrecked Ship and repair it (press E)")
 
 
 func _on_game_state_changed(new_state: int) -> void:
