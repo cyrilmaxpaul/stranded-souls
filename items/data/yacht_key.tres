@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "yacht_key"
+display_name = "Yacht Key"
+description = "The key to the terrorist leader's yacht — your way home."
+category = 4
+weight = 0.1
+trade_value = 0
+stackable = false
+color = Color(0.95, 0.85, 0.2, 1)

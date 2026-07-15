@@ -10,6 +10,7 @@ extends Node3D
 const LEVELS := {
 	"island_01": preload("res://world/island_01.tscn"),
 	"island_02": preload("res://world/island_02.tscn"),
+	"island_final": preload("res://world/island_final.tscn"),
 }
 
 @onready var world_manager: Node3D = $WorldManager

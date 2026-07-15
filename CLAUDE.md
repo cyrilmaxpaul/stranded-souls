@@ -147,14 +147,21 @@ Offset values are placeholders; tune them live in the editor.
   quest, opening cutscene, weapons, autosave/campfires, labels, map.
 - **Phase 3 (done):** Island 2 (Mira) — stealth (crouch shrinks enemy detection),
   3-lever temple puzzle (Mira-only), escape raft.
-- **Phase 4 (next):** Reunion island "island_final", free character switching, boss
-  fight, cutscenes with lip-sync, audio, mobile optimization + export.
+- **Phase 4 (done):** Island 3 "island_final" — reunion cutscene, free character
+  switching (T), terrorist grunts, and the Terrorist Leader boss (500 HP, 3 HP-gated
+  phases that buff speed/damage) → Yacht Key → ending cutscene → main menu.
+- **Remaining polish (future):** real 3D/audio assets, lip-sync, enemy navmesh
+  pathfinding, ranged enemy attacks, mobile export/signing, difficulty tuning.
 
 Level flow: `GameManager.change_level(id)` → `scenes/main.gd` frees the current
 level under WorldManager and instances `LEVELS[id]`, then respawns the persistent
 player at `level.get_spawn_point()`. Add a new island by dropping its `.tscn`/`.gd`
-under `world/` and registering it in `main.gd::LEVELS`. `"island_final"` is not
-built yet, so reaching it shows a "demo complete" message.
+under `world/` and registering it in `main.gd::LEVELS`. An id NOT in LEVELS shows a
+"demo complete" message. Full arc: island_01 → island_02 → island_final.
+
+Boss phases are polled in `island_final.gd::_check_boss_phases` off the boss's
+`health` (a plain enemy_ai instance scaled up); it engages only after the player
+trips the arena Area3D trigger (`detection_radius` starts at 1, set to 45 on entry).
 
 When starting a new phase, build **one island completely** before templating others
 (design doc note #3), and commit after each major system.
