@@ -119,8 +119,12 @@ Offset values are placeholders; tune them live in the editor.
 ## Running & verifying
 
 1. Install Godot 4.3+ (standard), Import `project.godot`, press Play.
-2. Manual checklist in [README.md](README.md).
-3. Prefer verifying gameplay by actually driving it in-editor; there is no automated
+2. **Flush all parse/load errors at once:** run `./check.sh` (headless load; finds
+   the Godot binary automatically, or pass `GODOT=/path/to/Godot ./check.sh`).
+   Exit 0 = clean. Do this after any batch of script edits — it's faster than
+   discovering parse errors one Play at a time.
+3. Manual gameplay checklist in [README.md](README.md).
+4. Prefer verifying gameplay by actually driving it in-editor; there is no automated
    test suite yet.
 
 ## Roadmap (from the design doc's milestones)
