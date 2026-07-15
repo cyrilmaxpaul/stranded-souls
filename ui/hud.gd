@@ -16,7 +16,7 @@ var _bound_stats: PlayerStats = null
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build()
 	GameManager.character_switched.connect(_on_character_switched)
@@ -34,7 +34,7 @@ func _ready() -> void:
 func _build() -> void:
 	# --- Bottom-left survival bars ---
 	var bars := VBoxContainer.new()
-	bars.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	bars.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	bars.position = Vector2(24, -120)
 	bars.custom_minimum_size = Vector2(260, 0)
 	add_child(bars)
@@ -44,7 +44,7 @@ func _build() -> void:
 
 	# --- Top-center objective ---
 	_objective_label = Label.new()
-	_objective_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_objective_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_objective_label.position = Vector2(-200, 16)
 	_objective_label.custom_minimum_size = Vector2(400, 0)
 	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -52,30 +52,30 @@ func _build() -> void:
 
 	# --- Top-left character portrait ---
 	_portrait_label = Label.new()
-	_portrait_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_portrait_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	_portrait_label.position = Vector2(24, 16)
 	add_child(_portrait_label)
 
 	_credits_label = Label.new()
-	_credits_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_credits_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	_credits_label.position = Vector2(24, 40)
 	add_child(_credits_label)
 
 	# --- Top-right minimap placeholder ---
 	var minimap := Panel.new()
-	minimap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	minimap.position = Vector2(-152, 16)
 	minimap.custom_minimum_size = Vector2(128, 128)
 	minimap.size = Vector2(128, 128)
 	add_child(minimap)
 	var mm_label := Label.new()
 	mm_label.text = "MAP"
-	mm_label.set_anchors_preset(Control.PRESET_CENTER)
+	mm_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	minimap.add_child(mm_label)
 
 	# --- Bottom-center quick slots ---
 	var slots := HBoxContainer.new()
-	slots.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	slots.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	slots.position = Vector2(-140, -80)
 	slots.add_theme_constant_override("separation", 8)
 	add_child(slots)

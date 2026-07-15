@@ -7,6 +7,10 @@ extends CanvasLayer
 
 const MODAL_SCREENS := ["inventory", "crafting", "pause", "store"]
 
+## A Control directly under a CanvasLayer does NOT stretch to the viewport, so we
+## host everything under this one, which we size to the viewport (and keep synced
+## on resize). All child screens then lay out correctly against a real rect.
+var _layer_root: Control
 var _hud: HUD
 var _touch: TouchControls
 var _dialogue: DialogueUI
@@ -22,14 +26,23 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	UIManager.register_ui_root(self)
 
+	# Viewport-sized host for all UI (see _layer_root docs above).
+	_layer_root = Control.new()
+	_layer_root.name = "LayerRoot"
+	_layer_root.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_layer_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_layer_root.size = get_viewport().get_visible_rect().size
+	add_child(_layer_root)
+	get_viewport().size_changed.connect(_on_viewport_resized)
+
 	_hud = HUD.new()
-	add_child(_hud)
+	_layer_root.add_child(_hud)
 	_touch = TouchControls.new()
-	add_child(_touch)
+	_layer_root.add_child(_touch)
 	_dialogue = DialogueUI.new()
-	add_child(_dialogue)
+	_layer_root.add_child(_dialogue)
 	_bars = CutsceneBars.new()
-	add_child(_bars)
+	_layer_root.add_child(_bars)
 
 	_screens["inventory"] = _add_screen(InventoryUI.new())
 	_screens["crafting"] = _add_screen(CraftingUI.new())
@@ -38,16 +51,16 @@ func _ready() -> void:
 	_screens["main_menu"] = _add_screen(MainMenu.new())
 
 	_notice_label = Label.new()
-	_notice_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_notice_label.position = Vector2(-200, 90)
 	_notice_label.custom_minimum_size = Vector2(400, 0)
 	_notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_notice_label.modulate.a = 0.0
 	var nl_ctrl := Control.new()
-	nl_ctrl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	nl_ctrl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	nl_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nl_ctrl.add_child(_notice_label)
-	add_child(nl_ctrl)
+	_layer_root.add_child(nl_ctrl)
 
 	GameManager.game_state_changed.connect(_on_game_state_changed)
 
@@ -55,8 +68,13 @@ func _ready() -> void:
 	_show_main_menu()
 
 
+func _on_viewport_resized() -> void:
+	if is_instance_valid(_layer_root):
+		_layer_root.size = get_viewport().get_visible_rect().size
+
+
 func _add_screen(node: Control) -> Control:
-	add_child(node)
+	_layer_root.add_child(node)
 	node.hide()
 	return node
 

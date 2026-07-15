@@ -12,20 +12,20 @@ var _bottom: ColorRect
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	# Top bar: full-width, height driven by offset_bottom (starts at 0 = hidden).
 	_top = ColorRect.new()
 	_top.color = Color.BLACK
-	_top.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_top.offset_bottom = 0.0
 	add_child(_top)
 
 	# Bottom bar: anchored to the bottom edge, grows upward via offset_top.
 	_bottom = ColorRect.new()
 	_bottom.color = Color.BLACK
-	_bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_bottom.offset_top = 0.0
 	add_child(_bottom)
 

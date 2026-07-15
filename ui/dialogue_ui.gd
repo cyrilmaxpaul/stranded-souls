@@ -9,7 +9,7 @@ var _text_label: Label
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build()
 	DialogueManager.line_shown.connect(_on_line_shown)
@@ -19,7 +19,7 @@ func _ready() -> void:
 
 func _build() -> void:
 	_panel = PanelContainer.new()
-	_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_panel.custom_minimum_size = Vector2(700, 90)
 	_panel.position = Vector2(-350, -160)
 	add_child(_panel)

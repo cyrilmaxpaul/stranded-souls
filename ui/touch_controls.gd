@@ -14,7 +14,7 @@ var _joy_center: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_joystick()
 	_build_action_buttons()
@@ -22,7 +22,7 @@ func _ready() -> void:
 
 func _build_joystick() -> void:
 	_joy_base = Panel.new()
-	_joy_base.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_joy_base.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_joy_base.position = Vector2(40, -220)
 	_joy_base.custom_minimum_size = Vector2(180, 180)
 	_joy_base.size = Vector2(180, 180)
@@ -53,7 +53,7 @@ func _build_action_buttons() -> void:
 	]
 	var grid := GridContainer.new()
 	grid.columns = 3
-	grid.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	grid.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	grid.position = Vector2(-280, -220)
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)

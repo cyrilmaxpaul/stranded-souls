@@ -7,18 +7,18 @@ var _credits_label: Label
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build()
 
 
 func _build() -> void:
 	var bg := ColorRect.new()
 	bg.color = Color(0.06, 0.12, 0.16)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
 	var vbox := VBoxContainer.new()
-	vbox.set_anchors_preset(Control.PRESET_CENTER)
+	vbox.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	vbox.custom_minimum_size = Vector2(300, 0)
 	vbox.position = Vector2(-150, -200)
 	vbox.add_theme_constant_override("separation", 12)

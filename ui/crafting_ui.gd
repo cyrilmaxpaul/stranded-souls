@@ -8,7 +8,7 @@ var _list: VBoxContainer
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build()
 	InventoryManager.inventory_changed.connect(_on_data_changed)
 	QuestManager.recipe_unlocked.connect(_on_recipe_unlocked)
@@ -28,11 +28,11 @@ func _on_recipe_unlocked(_recipe_id: String) -> void:
 func _build() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.6)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
 	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel.custom_minimum_size = Vector2(600, 520)
 	panel.position = Vector2(-300, -260)
 	add_child(panel)

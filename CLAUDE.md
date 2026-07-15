@@ -109,6 +109,19 @@ Offset values are placeholders; tune them live in the editor.
   return type all yield `Variant` and cause "Cannot infer the type" errors. Use an
   explicit type there: `var node: Control = _screens[key]`. (Typed-array element
   access like `patrol_points[i]` on `Array[Vector3]` IS inferable and fine.)
+
+## UI (code-built) gotchas
+
+- **Use `set_anchors_and_offsets_preset()`, NOT `set_anchors_preset()`.** The latter
+  sets anchors only and leaves offsets, so a freshly-`.new()`'d Control ends up
+  0×0 (offsets = −parent_size) and renders nothing / off-screen. This exact bug
+  hid the whole menu once.
+- **A `Control` directly under a `CanvasLayer` does not stretch to the viewport.**
+  `ui/ui_root.gd` hosts everything under `_layer_root`, a Control sized to the
+  viewport (and re-synced on `size_changed`). Add new UI under `_layer_root`, not
+  the CanvasLayer.
+- Headless (`./check.sh`) catches parse errors but NOT layout bugs like the above —
+  those need a real window or a deferred size/print check.
 - Prefer signals over polling; prefer data `.tres` over hardcoded values.
 - Keep systems decoupled: island/content code depends on autoloads + Resources, not
   the reverse.
