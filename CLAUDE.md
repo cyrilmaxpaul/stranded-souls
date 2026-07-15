@@ -104,6 +104,11 @@ Offset values are placeholders; tune them live in the editor.
 
 - GDScript, tabs for indentation, `snake_case` funcs/vars, `PascalCase` `class_name`.
 - Static typing where practical (`-> void`, typed vars).
+- **Don't use `:=` on values whose type the parser can't infer** — untyped
+  `Dictionary` lookups (`some_dict[key]`), `.get()`, and functions without a
+  return type all yield `Variant` and cause "Cannot infer the type" errors. Use an
+  explicit type there: `var node: Control = _screens[key]`. (Typed-array element
+  access like `patrol_points[i]` on `Array[Vector3]` IS inferable and fine.)
 - Prefer signals over polling; prefer data `.tres` over hardcoded values.
 - Keep systems decoupled: island/content code depends on autoloads + Resources, not
   the reverse.
