@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bandages"
+display_name = "Bandages"
+description = "Restores a moderate amount of health."
+category = 3
+weight = 0.2
+trade_value = 15
+effect_type = 2
+effect_amount = 25.0
+color = Color(0.95, 0.95, 0.9, 1)

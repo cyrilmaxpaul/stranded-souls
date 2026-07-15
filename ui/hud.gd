@@ -10,6 +10,7 @@ var _hunger_bar: ProgressBar
 var _stamina_bar: ProgressBar
 var _objective_label: Label
 var _portrait_label: Label
+var _credits_label: Label
 var _quick_slot_buttons: Array[Button] = []
 var _bound_stats: PlayerStats = null
 
@@ -23,9 +24,11 @@ func _ready() -> void:
 	QuestManager.objective_added.connect(func(_o): _refresh_objective())
 	QuestManager.objective_completed.connect(func(_o): _refresh_objective())
 	InventoryManager.quick_slots_changed.connect(_refresh_quick_slots)
+	InventoryManager.credits_changed.connect(_on_credits_changed)
 	_bind_stats()
 	_refresh_objective()
 	_refresh_quick_slots()
+	_on_credits_changed(InventoryManager.credits)
 
 
 func _build() -> void:
@@ -52,6 +55,11 @@ func _build() -> void:
 	_portrait_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_portrait_label.position = Vector2(24, 16)
 	add_child(_portrait_label)
+
+	_credits_label = Label.new()
+	_credits_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_credits_label.position = Vector2(24, 40)
+	add_child(_credits_label)
 
 	# --- Top-right minimap placeholder ---
 	var minimap := Panel.new()
@@ -157,6 +165,10 @@ func _refresh_objective() -> void:
 
 func set_objective_text(text: String) -> void:
 	_objective_label.text = text
+
+
+func _on_credits_changed(amount: int) -> void:
+	_credits_label.text = "Credits: %d" % amount
 
 
 func _refresh_quick_slots() -> void:

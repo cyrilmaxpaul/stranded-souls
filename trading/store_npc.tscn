@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://trading/store_npc.gd" id="1_npc"]
+[ext_resource type="Resource" path="res://trading/data/island_01_store.tres" id="2_store"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_counter"]
+size = Vector3(2.0, 1.1, 1.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_counter"]
+size = Vector3(2.0, 1.1, 1.0)
+
+[node name="StoreNPC" type="StaticBody3D"]
+collision_layer = 33
+collision_mask = 0
+script = ExtResource("1_npc")
+store_data = ExtResource("2_store")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("BoxMesh_counter")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_counter")

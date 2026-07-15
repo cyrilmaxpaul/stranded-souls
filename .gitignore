@@ -37,6 +37,9 @@ android/build/
 *.pck
 *.zip
 
+# --- Stray/nested Godot project (created by accident in Project Manager) ---
+new-game-project/
+
 # --- OS / editor cruft ---------------------------------------
 .DS_Store
 Thumbs.db

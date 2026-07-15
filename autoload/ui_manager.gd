@@ -15,6 +15,9 @@ var _ui_root: Node = null
 ## True while the crafting screen was opened at a workbench (enables station-only
 ## recipes). Set by the workbench on interact, cleared when crafting closes.
 var crafting_at_station: bool = false
+## The store currently being browsed (set by a store NPC before opening the store
+## screen). The StoreUI reads this when it opens.
+var current_store: Resource = null
 
 
 func register_ui_root(node: Node) -> void:
@@ -48,6 +51,12 @@ func open_inventory() -> void:
 func open_crafting() -> void:
 	_call_root("open_screen", ["crafting"])
 	screen_opened.emit("crafting")
+
+
+func open_store(store: Resource) -> void:
+	current_store = store
+	_call_root("open_screen", ["store"])
+	screen_opened.emit("store")
 
 
 func open_pause_menu() -> void:

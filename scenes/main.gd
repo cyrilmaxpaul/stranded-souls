@@ -13,7 +13,14 @@ func _ready() -> void:
 
 
 func _on_level_changed(level_id: String) -> void:
-	# Placeholder hook: in later phases, free the current level and instance the
-	# scene for `level_id` (island_01/02/final) under WorldManager, then respawn
-	# the player at the new level's entry point.
-	print("Level transition requested: ", level_id)
+	# In later phases this frees the current level and instances the scene for
+	# `level_id` under WorldManager, then respawns the player at its entry point.
+	# Island 2 isn't built yet, so completing Island 1 ends this slice cleanly:
+	# autosave, congratulate, and return to the main menu.
+	if level_id == "island_02":
+		SaveManager.save_game(0)
+		UIManager.notice("Island 1 complete! Island 2 is coming in a future update.")
+		await get_tree().create_timer(2.5).timeout
+		UIManager.toggle_screen("main_menu")
+	else:
+		print("Level transition requested: ", level_id)

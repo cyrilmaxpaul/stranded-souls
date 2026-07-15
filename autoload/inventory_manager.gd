@@ -9,11 +9,14 @@ signal item_removed(item_id: String, quantity: int)
 signal inventory_changed()
 signal quick_slots_changed()
 signal weight_limit_reached()
+signal credits_changed(amount: int)
 
 const ITEM_DATA_DIR := "res://items/data/"
 const QUICK_SLOT_COUNT := 4
 
 var max_weight: float = 60.0
+## Universal trade currency (earned by selling, spent at stores).
+var credits: int = 0
 
 # item_id -> quantity
 var items: Dictionary = {}
@@ -115,6 +118,35 @@ func consume(requirements: Dictionary) -> bool:
 		return false
 	for id in requirements:
 		remove_item(id, int(requirements[id]))
+	return true
+
+
+# --- Currency --------------------------------------------------------------
+
+func add_credits(amount: int) -> void:
+	if amount <= 0:
+		return
+	credits += amount
+	credits_changed.emit(credits)
+
+
+func spend_credits(amount: int) -> bool:
+	if amount <= 0 or credits < amount:
+		return false
+	credits -= amount
+	credits_changed.emit(credits)
+	return true
+
+
+## Sell an item at its trade value, crediting the player.
+func sell_item(item_id: String, quantity: int = 1) -> bool:
+	if not has_item(item_id, quantity):
+		return false
+	var data := get_item_data(item_id)
+	var value := (data.trade_value if data else 1) * quantity
+	if not remove_item(item_id, quantity):
+		return false
+	add_credits(value)
 	return true
 
 

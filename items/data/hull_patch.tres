@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hull_patch"
+display_name = "Hull Patch"
+description = "Boat repair part. Seals the wrecked hull."
+category = 4
+weight = 2.0
+trade_value = 50
+stackable = false
+color = Color(0.55, 0.4, 0.3, 1)

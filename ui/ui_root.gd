@@ -5,7 +5,7 @@ extends CanvasLayer
 ## and manages modal state (opening a modal pauses gameplay; closing the last one
 ## resumes). Registers itself with UIManager on _ready.
 
-const MODAL_SCREENS := ["inventory", "crafting", "pause"]
+const MODAL_SCREENS := ["inventory", "crafting", "pause", "store"]
 
 var _hud: HUD
 var _touch: TouchControls
@@ -33,6 +33,7 @@ func _ready() -> void:
 
 	_screens["inventory"] = _add_screen(InventoryUI.new())
 	_screens["crafting"] = _add_screen(CraftingUI.new())
+	_screens["store"] = _add_screen(StoreUI.new())
 	_screens["pause"] = _add_screen(PauseMenu.new())
 	_screens["main_menu"] = _add_screen(MainMenu.new())
 

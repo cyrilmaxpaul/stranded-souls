@@ -104,6 +104,7 @@ func _collect_save_data() -> Dictionary:
 		"player_position": player_pos,
 		"character_stats": stats,
 		"inventory": InventoryManager.to_save_array(),
+		"credits": InventoryManager.credits,
 		"quests": QuestManager.to_dict(),
 		"discovered_items": InventoryManager.discovered_items.keys(),
 		"unlocked_recipes": QuestManager.unlocked_recipes,
@@ -155,6 +156,8 @@ func _apply_save_data(data: Dictionary) -> void:
 			s.from_dict(stats[id])
 
 	InventoryManager.load_from_save_array(data.get("inventory", []))
+	InventoryManager.credits = int(data.get("credits", 0))
+	InventoryManager.credits_changed.emit(InventoryManager.credits)
 	for item_id in data.get("discovered_items", []):
 		InventoryManager.discovered_items[item_id] = true
 

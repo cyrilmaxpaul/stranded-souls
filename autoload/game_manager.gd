@@ -60,7 +60,9 @@ func set_state(new_state: int) -> void:
 	if state == new_state:
 		return
 	state = new_state
-	get_tree().paused = (new_state == GameState.PAUSED or new_state == GameState.CUTSCENE)
+	# Pause the tree for PAUSED/MENU; CUTSCENE keeps running (so scripted timers,
+	# tweens and dialogue advance) while player control is gated off by the state.
+	get_tree().paused = (new_state == GameState.PAUSED or new_state == GameState.MENU)
 	game_state_changed.emit(new_state)
 
 
