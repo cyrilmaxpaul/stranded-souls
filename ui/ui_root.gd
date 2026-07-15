@@ -98,7 +98,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func open_screen(screen: String) -> void:
 	if not _screens.has(screen):
 		return
-	var node := _screens[screen]
+	var node: Control = _screens[screen]
 	if node.has_method("open"):
 		node.call("open")
 	else:
@@ -112,7 +112,7 @@ func open_screen(screen: String) -> void:
 func close_screen(screen: String) -> void:
 	if not _screens.has(screen):
 		return
-	var node := _screens[screen]
+	var node: Control = _screens[screen]
 	if node.has_method("close"):
 		node.call("close")
 	else:
