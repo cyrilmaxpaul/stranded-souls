@@ -101,7 +101,7 @@ func _get_available_sfx_player() -> AudioStreamPlayer:
 	return _sfx_pool[0]  # all busy: reuse the oldest
 
 
-func _try_load(path: String):
+func _try_load(path: String) -> AudioStream:
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
-	return load(path)
+	return load(path) as AudioStream
