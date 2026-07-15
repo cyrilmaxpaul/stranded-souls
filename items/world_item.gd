@@ -17,6 +17,11 @@ func _ready() -> void:
 	add_to_group("interactable")
 	_base_y = position.y
 	_apply_visual()
+	WorldLabel.attach(self, _display_name(), 0.9)
+
+
+func interact_label() -> String:
+	return "Pick up " + _display_name()
 
 
 func _apply_visual() -> void:

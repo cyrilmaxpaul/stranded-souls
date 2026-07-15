@@ -11,13 +11,35 @@ var _joy_base: Control
 var _joy_knob: Control
 var _joy_active_touch: int = -1
 var _joy_center: Vector2 = Vector2.ZERO
+var _cam_drag: Control
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build_camera_drag()   # added first so the joystick/buttons sit on top
 	_build_joystick()
 	_build_action_buttons()
+
+
+## A drag surface over the upper part of the screen: dragging here rotates the
+## camera (works on desktop too since touch is emulated from the mouse). It stops
+## short of the bottom band so it never blocks the joystick / buttons / HUD slots.
+func _build_camera_drag() -> void:
+	_cam_drag = Control.new()
+	_cam_drag.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_cam_drag.offset_bottom = -280
+	_cam_drag.mouse_filter = Control.MOUSE_FILTER_STOP
+	_cam_drag.gui_input.connect(_on_cam_drag)
+	add_child(_cam_drag)
+
+
+func _on_cam_drag(event: InputEvent) -> void:
+	if not CameraManager.control_profile.get("allow_rotate", false):
+		return
+	if event is InputEventScreenDrag:
+		CameraManager.add_yaw(-event.relative.x * 0.005)
+		CameraManager.add_pitch(event.relative.y * 0.004)
 
 
 func _build_joystick() -> void:
@@ -46,9 +68,11 @@ func _build_action_buttons() -> void:
 		["jump", "Jmp"],
 		["dodge", "Dodge"],
 		["interact", "Use"],
+		["throw", "Throw"],
 		["block", "Block"],
 		["toggle_inventory", "Inv"],
 		["toggle_crafting", "Craft"],
+		["toggle_map", "Map"],
 		["switch_character", "Swap"],
 	]
 	var grid := GridContainer.new()

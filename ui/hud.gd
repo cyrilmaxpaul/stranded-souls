@@ -11,6 +11,7 @@ var _stamina_bar: ProgressBar
 var _objective_label: Label
 var _portrait_label: Label
 var _credits_label: Label
+var _interact_label: Label
 var _quick_slot_buttons: Array[Button] = []
 var _bound_stats: PlayerStats = null
 
@@ -73,16 +74,30 @@ func _build() -> void:
 	mm_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	minimap.add_child(mm_label)
 
-	# --- Bottom-center quick slots ---
+	# --- Interaction prompt (just above the quick slots) ---
+	_interact_label = Label.new()
+	_interact_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_interact_label.position = Vector2(-200, -150)
+	_interact_label.custom_minimum_size = Vector2(400, 0)
+	_interact_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_interact_label)
+
+	# --- Bottom-center quick slots (with a header so they're not mystery boxes) ---
+	var quick_box := VBoxContainer.new()
+	quick_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	quick_box.position = Vector2(-150, -96)
+	add_child(quick_box)
+	var quick_header := Label.new()
+	quick_header.text = "Quick Use (tap to use)"
+	quick_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	quick_box.add_child(quick_header)
 	var slots := HBoxContainer.new()
-	slots.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	slots.position = Vector2(-140, -80)
 	slots.add_theme_constant_override("separation", 8)
-	add_child(slots)
+	quick_box.add_child(slots)
 	for i in InventoryManager.QUICK_SLOT_COUNT:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(60, 60)
-		b.text = str(i + 1)
+		b.custom_minimum_size = Vector2(70, 56)
+		b.text = "-"
 		b.pressed.connect(func(): InventoryManager.use_quick_slot(i))
 		slots.add_child(b)
 		_quick_slot_buttons.append(b)
@@ -167,6 +182,11 @@ func set_objective_text(text: String) -> void:
 	_objective_label.text = text
 
 
+func set_interact_prompt(text: String) -> void:
+	if _interact_label:
+		_interact_label.text = text
+
+
 func _on_credits_changed(amount: int) -> void:
 	_credits_label.text = "Credits: %d" % amount
 
@@ -175,4 +195,5 @@ func _refresh_quick_slots() -> void:
 	for i in _quick_slot_buttons.size():
 		var id := InventoryManager.quick_slots[i] if i < InventoryManager.quick_slots.size() else ""
 		var data := InventoryManager.get_item_data(id) if id != "" else null
-		_quick_slot_buttons[i].text = (data.display_name.left(6) if data else str(i + 1))
+		var qty := InventoryManager.get_quantity(id) if id != "" else 0
+		_quick_slot_buttons[i].text = ("%s\n%d" % [data.display_name.left(7), qty]) if data else "-"

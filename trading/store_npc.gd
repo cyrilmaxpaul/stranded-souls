@@ -8,6 +8,11 @@ extends StaticBody3D
 
 func _ready() -> void:
 	add_to_group("interactable")
+	WorldLabel.attach(self, store_data.store_name if store_data else "Store", 1.8)
+
+
+func interact_label() -> String:
+	return "Trade at Store"
 
 
 func interact(_player: Node) -> void:

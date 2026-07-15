@@ -77,6 +77,12 @@ func set_objective_text(text: String) -> void:
 	_call_root("set_objective_text", [text])
 
 
+## Context-sensitive interaction prompt, e.g. "[E] Search Wrecked Ship" (or "" to
+## clear). Set by the player as the nearest interactable changes.
+func set_interact_prompt(text: String) -> void:
+	_call_root("set_interact_prompt", [text])
+
+
 ## Transient on-screen message ("Inventory full", "Recipe unlocked", ...).
 func notice(text: String) -> void:
 	_call_root("show_notice", [text])

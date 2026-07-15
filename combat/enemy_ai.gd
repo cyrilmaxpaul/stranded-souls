@@ -36,20 +36,33 @@ var _patrol_index: int = 0
 static var _engaged_count: int = 0
 
 
+var _material: StandardMaterial3D
+var _base_color := Color(0.7, 0.25, 0.2)
+
+
 func _ready() -> void:
 	add_to_group("enemy")
 	health = max_health
 	if hurtbox and hurtbox.has_signal("damage_received"):
 		hurtbox.damage_received.connect(_on_damage_received)
 	current_state = State.PATROL if patrol_points.size() > 0 else State.IDLE
-	_tint(Color(0.7, 0.25, 0.2))
+	_tint(_base_color)
+	WorldLabel.attach(self, enemy_name, 2.0)
 
 
 func _tint(c: Color) -> void:
 	if body_mesh:
-		var m := StandardMaterial3D.new()
-		m.albedo_color = c
-		body_mesh.material_override = m
+		_material = StandardMaterial3D.new()
+		_material.albedo_color = c
+		body_mesh.material_override = _material
+
+
+func _flash() -> void:
+	if _material == null:
+		return
+	_material.albedo_color = Color(1, 1, 1)
+	var t := create_tween()
+	t.tween_property(_material, "albedo_color", _base_color, 0.25)
 
 
 func _physics_process(delta: float) -> void:
@@ -182,6 +195,7 @@ func _on_damage_received(amount: float, _source: Node) -> void:
 	if current_state == State.DEATH:
 		return
 	health -= amount
+	_flash()
 	AudioManager.play_sfx("res://audio/sfx/enemy_hurt.wav")
 	if health <= 0.0:
 		_die()

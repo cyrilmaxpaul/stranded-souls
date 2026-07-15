@@ -28,10 +28,58 @@ var character_stats: Dictionary = {}
 # The live PlayerController currently in the scene (registered on _ready).
 var current_player: Node = null
 
+# Last checkpoint the player respawns at (set by campfires; defaults to spawn).
+var checkpoint_position: Vector3 = Vector3(0, 1, 8)
+var checkpoint_level: String = "island_01"
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # keep running while tree is paused
 	_load_default_stats()
+	_ensure_input_actions()
+	# Autosave hookups must wait until the other autoloads exist.
+	call_deferred("_connect_autosave")
+
+
+## Register extra input actions at runtime so we don't have to hand-edit the
+## verbose input map in project.godot. Safe to call once; skips existing actions.
+func _ensure_input_actions() -> void:
+	_add_key_action("throw", KEY_G)
+	_add_key_action("toggle_map", KEY_M)
+
+
+func _add_key_action(action: String, keycode: Key) -> void:
+	if InputMap.has_action(action):
+		return
+	InputMap.add_action(action)
+	var ev := InputEventKey.new()
+	ev.physical_keycode = keycode
+	InputMap.action_add_event(action, ev)
+
+
+func _connect_autosave() -> void:
+	if not QuestManager.objective_completed.is_connected(_on_autosave_event):
+		QuestManager.objective_completed.connect(_on_autosave_event)
+
+
+func _on_autosave_event(_id: String) -> void:
+	autosave()
+
+
+func autosave() -> void:
+	if state != GameState.PLAYING:
+		return
+	if SaveManager.save_game(0):
+		UIManager.notice("Auto-saved")
+
+
+func set_checkpoint(pos: Vector3) -> void:
+	checkpoint_position = pos
+	checkpoint_level = current_level_id
+
+
+func get_checkpoint_position() -> Vector3:
+	return checkpoint_position
 
 
 func _load_default_stats() -> void:
@@ -93,6 +141,7 @@ func begin_cutscene() -> void:
 
 func end_cutscene() -> void:
 	set_state(GameState.PLAYING)
+	autosave()
 
 
 ## Switch the active character. In this prototype both characters share the same

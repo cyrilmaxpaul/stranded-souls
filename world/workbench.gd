@@ -5,6 +5,11 @@ extends StaticBody3D
 
 func _ready() -> void:
 	add_to_group("interactable")
+	WorldLabel.attach(self, "Workbench", 1.6)
+
+
+func interact_label() -> String:
+	return "Craft at Workbench"
 
 
 func interact(_player: Node) -> void:

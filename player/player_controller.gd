@@ -1,10 +1,13 @@
 extends CharacterBody3D
-## PlayerController
-## One body scene shared by both characters; behaviour is parameterised by the
-## active PlayerStats (from GameManager). Handles movement (relative to the camera),
-## sprint/jump/crouch/dodge, melee & ranged attacks, interaction, and hunger drain.
-## Reads CameraManager.control_profile so movement adapts per camera mode
-## (open-world free move vs. Subway-Surfers lane running, etc.).
+## PlayerController — follow-behind third-person controller.
+##
+## Movement is relative to the CAMERA (screen-relative), and only the Visual node
+## turns to face movement — the body never rotates, so the camera (a child of the
+## body) is NOT dragged around. Camera yaw is controlled purely by drag input.
+##
+## Combat: bare fists always work; the best melee weapon in the inventory is used
+## automatically. Attacking briefly auto-faces the nearest enemy so hits land, and
+## produces visible feedback (enemy flash + floating damage numbers).
 
 signal interacted(target: Node)
 
@@ -15,17 +18,18 @@ const JUMP_STAMINA := 5.0
 const DODGE_STAMINA := 15.0
 const DODGE_DURATION := 0.4
 const DODGE_SPEED := 12.0
-const ATTACK_WINDOW := 0.25
-const LANE_WIDTH := 2.5      # Subway-Surfers lane offset
+const ATTACK_WINDOW := 0.3
+const AUTO_FACE_RANGE := 5.0
 const AUTO_RUN_SPEED := 9.0
 
+@onready var visual: Node3D = $Visual
+@onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
-@onready var camera: Camera3D = $CameraPivot/SpringArm3D/Camera3D
 @onready var interact_zone: Area3D = $InteractZone
-@onready var attack_hitbox: Area3D = $AttackHitbox
+@onready var attack_hitbox: Area3D = $Visual/AttackHitbox
 @onready var hurtbox: Area3D = $Hurtbox
-@onready var body_mesh: MeshInstance3D = $Body
+@onready var body_mesh: MeshInstance3D = $Visual/Body
 
 var stats: PlayerStats
 var external_move_input: Vector2 = Vector2.ZERO   # set by the touch joystick
@@ -34,8 +38,9 @@ var _hunger_accum: float = 0.0
 var _is_dodging: bool = false
 var _invincible: bool = false
 var _is_attacking: bool = false
-var _current_lane: int = 0  # -1,0,1 for Subway-Surfers mode
+var _current_lane: int = 0
 var _nearby_interactables: Array[Node] = []
+var _current_prompt_target: Node = null
 
 
 func _ready() -> void:
@@ -44,7 +49,6 @@ func _ready() -> void:
 	GameManager.register_player(self)
 	GameManager.character_switched.connect(_on_character_switched)
 
-	# Hand the camera rig to CameraManager and start in open-world mode.
 	CameraManager.register_rig(camera_pivot, spring_arm, camera)
 	CameraManager.switch_camera_mode(CameraManager.CameraMode.OPEN_WORLD, 0.0)
 
@@ -62,7 +66,6 @@ func _ready() -> void:
 
 
 func _on_character_switched(_id: String) -> void:
-	# Same body, swap the driving stats (prototype). Later phases swap meshes too.
 	if stats and stats.died.is_connected(_on_died):
 		stats.died.disconnect(_on_died)
 	stats = GameManager.get_active_stats()
@@ -72,7 +75,6 @@ func _on_character_switched(_id: String) -> void:
 
 
 func _apply_character_color() -> void:
-	# Kael = blue-grey, Mira = teal — quick placeholder identity.
 	if body_mesh == null:
 		return
 	var mat := StandardMaterial3D.new()
@@ -94,32 +96,38 @@ func _unhandled_input(event: InputEvent) -> void:
 		_try_attack(false)
 	elif event.is_action_pressed("attack_heavy"):
 		_try_attack(true)
+	elif event.is_action_pressed("throw"):
+		_try_throw()
 	elif event.is_action_pressed("interact"):
 		_try_interact()
 	elif event.is_action_pressed("switch_character"):
 		GameManager.switch_character(GameManager.other_character())
-	# Open-world camera look via mouse motion (right-thumb on mobile handled by UI).
-	elif event is InputEventMouseMotion and CameraManager.control_profile.get("allow_rotate", false):
-		if Input.get_mouse_button_mask() & MOUSE_BUTTON_MASK_MIDDLE:
+	elif event is InputEventMouseMotion and (Input.get_mouse_button_mask() & MOUSE_BUTTON_MASK_RIGHT):
+		# Desktop: hold right mouse button and drag to rotate the camera.
+		if CameraManager.control_profile.get("allow_rotate", false):
 			CameraManager.add_yaw(-event.relative.x * 0.005)
 			CameraManager.add_pitch(event.relative.y * 0.005)
 
 
 func _physics_process(delta: float) -> void:
 	if GameManager.state != GameManager.GameState.PLAYING or stats == null:
+		_update_interact_prompt()
 		return
 	_process_hunger(delta)
 
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
+	elif velocity.y < 0.0:
+		velocity.y = 0.0
 
 	var profile := CameraManager.control_profile
 	if profile.get("auto_run", false):
 		_move_auto_runner(delta)
 	else:
-		_move_free(delta, profile)
+		_move_free(delta)
 
 	move_and_slide()
+	_update_interact_prompt()
 
 
 func _process_hunger(delta: float) -> void:
@@ -127,7 +135,6 @@ func _process_hunger(delta: float) -> void:
 	if _hunger_accum >= HUNGER_TICK_SECONDS:
 		_hunger_accum -= HUNGER_TICK_SECONDS
 		stats.drain_hunger(HUNGER_PER_TICK)
-	# Passive stamina regen when not sprinting.
 	if not Input.is_action_pressed("sprint"):
 		stats.restore_stamina(8.0 * delta)
 
@@ -138,13 +145,24 @@ func _get_move_vector() -> Vector2:
 	return v.limit_length(1.0)
 
 
-func _move_free(delta: float, profile: Dictionary) -> void:
+## World-space ground direction from screen-relative input, using the CAMERA's
+## actual orientation so "up" is always away from the camera.
+func _camera_relative_dir(input: Vector2) -> Vector3:
+	var basis := camera.global_transform.basis
+	var fwd := -basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var rgt := basis.x
+	rgt.y = 0.0
+	rgt = rgt.normalized()
+	return (rgt * input.x + fwd * (-input.y))
+
+
+func _move_free(delta: float) -> void:
 	if _is_dodging:
 		return
 	var input := _get_move_vector()
-	var cam_yaw := CameraManager.get_camera_basis_yaw()
-	# Movement relative to camera facing.
-	var dir := Vector3(input.x, 0, input.y).rotated(Vector3.UP, cam_yaw)
+	var dir := _camera_relative_dir(input)
 
 	var sprinting := Input.is_action_pressed("sprint") and input.length() > 0.1
 	if sprinting and not stats.use_stamina(SPRINT_STAMINA_PER_SEC * delta):
@@ -156,25 +174,23 @@ func _move_free(delta: float, profile: Dictionary) -> void:
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
 	if dir.length() > 0.1:
-		# Face movement direction (smoothly).
-		var target_yaw := atan2(dir.x, dir.z)
-		rotation.y = lerp_angle(rotation.y, target_yaw, 12.0 * delta)
+		_face_direction(dir, delta)
+
+
+func _face_direction(dir: Vector3, delta: float) -> void:
+	var target := atan2(dir.x, dir.z)
+	visual.rotation.y = lerp_angle(visual.rotation.y, target, 14.0 * delta)
 
 
 func _move_auto_runner(delta: float) -> void:
-	# Subway-Surfers: auto-forward, discrete lane switching left/right.
 	if Input.is_action_just_pressed("move_left"):
 		_current_lane = maxi(_current_lane - 1, -1)
 	elif Input.is_action_just_pressed("move_right"):
 		_current_lane = mini(_current_lane + 1, 1)
-	var forward := -transform.basis.z
-	velocity.x = forward.x * AUTO_RUN_SPEED
-	velocity.z = forward.z * AUTO_RUN_SPEED
-	# Ease toward the target lane (perpendicular to forward).
-	var right := transform.basis.x
-	var target_x := _current_lane * LANE_WIDTH
-	var lane_offset := right.dot(global_position)  # approximate
-	velocity += right * (target_x - lane_offset) * 4.0 * delta
+	var fwd := _camera_relative_dir(Vector2(0, -1))
+	velocity.x = fwd.x * AUTO_RUN_SPEED
+	velocity.z = fwd.z * AUTO_RUN_SPEED
+	_face_direction(fwd, delta)
 
 
 # --- Actions ---------------------------------------------------------------
@@ -191,10 +207,8 @@ func _try_dodge() -> void:
 		return
 	_is_dodging = true
 	_invincible = true
-	var dir := -transform.basis.z
 	var input := _get_move_vector()
-	if input.length() > 0.1:
-		dir = Vector3(input.x, 0, input.y).rotated(Vector3.UP, CameraManager.get_camera_basis_yaw())
+	var dir := _camera_relative_dir(input) if input.length() > 0.1 else -visual.global_transform.basis.z
 	velocity.x = dir.x * DODGE_SPEED
 	velocity.z = dir.z * DODGE_SPEED
 	AudioManager.play_sfx("res://audio/sfx/dodge.wav")
@@ -203,20 +217,74 @@ func _try_dodge() -> void:
 	_invincible = false
 
 
+func current_melee_damage() -> float:
+	var base := stats.attack_power
+	var weapon := InventoryManager.get_best_melee_weapon()
+	if weapon:
+		return maxf(base, weapon.damage)
+	return base
+
+
 func _try_attack(heavy: bool) -> void:
 	if _is_attacking or stats == null:
 		return
-	var cost := 10.0 if heavy else 0.0
-	if heavy and not stats.use_stamina(cost):
+	if heavy and not stats.use_stamina(10.0):
 		return
 	_is_attacking = true
-	var damage := stats.attack_power * (2.0 if heavy else 1.0)
+	_auto_face_enemy()
+	var damage := current_melee_damage() * (1.8 if heavy else 1.0)
 	attack_hitbox.activate(damage)
+	_swing_feedback()
 	AudioManager.play_sfx("res://audio/sfx/melee_swing.wav")
 	await get_tree().create_timer(ATTACK_WINDOW).timeout
 	if is_instance_valid(attack_hitbox):
 		attack_hitbox.deactivate()
 	_is_attacking = false
+
+
+## Turn to face the closest enemy within range so melee lands reliably.
+func _auto_face_enemy() -> void:
+	var closest := _nearest_enemy(AUTO_FACE_RANGE)
+	if closest:
+		var to := closest.global_position - global_position
+		to.y = 0.0
+		if to.length() > 0.1:
+			visual.rotation.y = atan2(to.x, to.z)
+
+
+func _nearest_enemy(max_dist: float) -> Node3D:
+	var best: Node3D = null
+	var best_d := max_dist
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if not is_instance_valid(e):
+			continue
+		var d := global_position.distance_to((e as Node3D).global_position)
+		if d < best_d:
+			best_d = d
+			best = e
+	return best
+
+
+func _swing_feedback() -> void:
+	# Quick forward "lunge" of the visual to sell the swing (no anim assets yet).
+	var t := create_tween()
+	t.tween_property(body_mesh, "position:z", -0.35, 0.08)
+	t.tween_property(body_mesh, "position:z", 0.0, 0.14)
+
+
+func _try_throw() -> void:
+	if not InventoryManager.has_item("stone"):
+		UIManager.notice("No stones to throw")
+		return
+	InventoryManager.remove_item("stone", 1)
+	_auto_face_enemy()
+	var proj_scene: PackedScene = load("res://combat/projectile.tscn")
+	var proj := proj_scene.instantiate()
+	get_tree().current_scene.add_child(proj)
+	var origin := global_position + Vector3(0, 1.2, 0) + (-visual.global_transform.basis.z)
+	var stone_weapon: Weapon = InventoryManager.get_weapon_data("stone")
+	proj.launch(origin, -visual.global_transform.basis.z, stone_weapon, self)
+	AudioManager.play_sfx("res://audio/sfx/throw.wav")
 
 
 func _try_interact() -> void:
@@ -239,6 +307,19 @@ func _closest_interactable() -> Node:
 	return best
 
 
+func _update_interact_prompt() -> void:
+	var target := _closest_interactable()
+	if target == _current_prompt_target:
+		return
+	_current_prompt_target = target
+	if target and target.has_method("interact_label"):
+		UIManager.set_interact_prompt("[E] " + target.interact_label())
+	elif target:
+		UIManager.set_interact_prompt("[E] Interact")
+	else:
+		UIManager.set_interact_prompt("")
+
+
 func _on_interactable_entered(node: Node) -> void:
 	if node.is_in_group("interactable") and node not in _nearby_interactables:
 		_nearby_interactables.append(node)
@@ -254,12 +335,20 @@ func _on_damage_received(amount: float, _source: Node) -> void:
 	if _invincible or stats == null:
 		return
 	if Input.is_action_pressed("block") and stats.use_stamina(amount * 0.3):
-		amount *= 0.3  # block reduces damage (doc: ~70% reduction)
+		amount *= 0.3
 	stats.take_damage(amount)
 	CameraManager.punch_shake(0.12, 0.15)
 
 
 func _on_died() -> void:
-	# Prototype: freeze and let the pause/menu flow handle it.
 	velocity = Vector3.ZERO
-	UIManager.notice("%s has died." % (stats.display_name if stats else "Player"))
+	UIManager.notice("%s has fallen. Respawning at last checkpoint..." % (stats.display_name if stats else "Player"))
+	await get_tree().create_timer(1.5).timeout
+	_respawn()
+
+
+func _respawn() -> void:
+	if stats:
+		stats.heal_full()
+	global_position = GameManager.get_checkpoint_position()
+	velocity = Vector3.ZERO

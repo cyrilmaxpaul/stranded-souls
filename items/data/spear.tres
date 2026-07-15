@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "spear"
+display_name = "Spear"
+description = "Longer reach melee weapon."
+category = 2
+weight = 1.0
+trade_value = 12
+stackable = false
+color = Color(0.6, 0.45, 0.25, 1)

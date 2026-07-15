@@ -46,11 +46,18 @@ fi
 
 echo "Godot:   $GODOT_BIN"
 echo "Project: $PROJECT_DIR"
+
+# First, an editor scan pass so any newly-added `class_name` scripts get
+# registered in the global class cache (otherwise the game-mode load below
+# reports false "Identifier X not declared" errors for brand-new classes).
+echo "Editor scan pass (refresh global class cache)..."
+"$GODOT_BIN" --headless --editor --quit --path "$PROJECT_DIR" >/dev/null 2>&1
+
 echo "Loading headless (imports + parses scripts, then quits)..."
 echo "--------------------------------------------------------------"
 
-# Run headless and quit after the first frame. --import ensures resources are
-# imported first; the main-scene load then parses the scene/script graph.
+# Run headless and quit after the first frame; the main-scene load parses the
+# scene/script graph.
 OUT="$("$GODOT_BIN" --headless --path "$PROJECT_DIR" --quit 2>&1)"
 echo "$OUT"
 

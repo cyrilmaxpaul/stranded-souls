@@ -12,6 +12,7 @@ signal weight_limit_reached()
 signal credits_changed(amount: int)
 
 const ITEM_DATA_DIR := "res://items/data/"
+const WEAPON_DATA_DIR := "res://combat/data/weapons/"
 const QUICK_SLOT_COUNT := 4
 
 var max_weight: float = 60.0
@@ -22,6 +23,8 @@ var credits: int = 0
 var items: Dictionary = {}
 # item_id -> ItemData resource
 var item_db: Dictionary = {}
+# weapon_id -> Weapon resource
+var weapon_db: Dictionary = {}
 # item_id -> true (ever seen)
 var discovered_items: Dictionary = {}
 # fixed-size array of item ids (or "" for empty)
@@ -30,6 +33,39 @@ var quick_slots: Array[String] = ["", "", "", ""]
 
 func _ready() -> void:
 	_load_item_database()
+	_load_weapon_database()
+
+
+func _load_weapon_database() -> void:
+	var dir := DirAccess.open(WEAPON_DATA_DIR)
+	if dir == null:
+		return
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.ends_with(".tres"):
+			var w: Weapon = load(WEAPON_DATA_DIR + file_name)
+			if w and not w.id.is_empty():
+				weapon_db[w.id] = w
+		file_name = dir.get_next()
+	dir.list_dir_end()
+
+
+func get_weapon_data(weapon_id: String) -> Weapon:
+	return weapon_db.get(weapon_id, null)
+
+
+## Highest-damage melee weapon the player currently holds (null if none — the
+## controller falls back to bare fists). Used for auto-equip.
+func get_best_melee_weapon() -> Weapon:
+	var best: Weapon = null
+	for id in items:
+		var w: Weapon = weapon_db.get(id, null)
+		if w == null or w.weapon_type != Weapon.WeaponType.MELEE:
+			continue
+		if best == null or w.damage > best.damage:
+			best = w
+	return best
 
 
 func _load_item_database() -> void:

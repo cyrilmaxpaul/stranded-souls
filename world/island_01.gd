@@ -17,10 +17,11 @@ const Enemy := preload("res://combat/enemy.tscn")
 const StoreNPC := preload("res://trading/store_npc.tscn")
 const Boat := preload("res://world/boat.tscn")
 const Workbench := preload("res://world/workbench.tscn")
+const Campfire := preload("res://world/campfire.tscn")
 const OpeningCutscene := preload("res://world/opening_cutscene.gd")
 
-const SNAKE_LOOT := {"snake_skin": 1, "venom": 1}
-const FISHERMAN_LOOT := {"fish": 1, "rope": 1}
+const SNAKE_LOOT := {"snake_skin": 1, "venom": 1, "fish": 1}
+const FISHERMAN_LOOT := {"fish": 1, "rope": 1, "knife": 1}
 
 var _content: Node3D
 var _opening_started: bool = false
@@ -35,6 +36,9 @@ func _ready() -> void:
 	_populate()
 	_setup_quest()
 	GameManager.game_state_changed.connect(_on_game_state_changed)
+	GameManager.set_checkpoint(Vector3(0, 1, 8))
+	QuestManager.objective_added.connect(_on_objective_added)
+	InventoryManager.item_added.connect(_on_item_added)
 
 
 # --- Environment & terrain -------------------------------------------------
@@ -148,6 +152,14 @@ func _populate() -> void:
 	_spawn_enemy("Fisherman", 80.0, 15.0, 3.0, FISHERMAN_LOOT, 10.0, Vector3(24, 0, -12), Callable())
 	_spawn_enemy("Fisherman", 80.0, 15.0, 3.0, FISHERMAN_LOOT, 10.0, Vector3(32, 0, -14), Callable())
 
+	# Campfire checkpoints: one on the beach near the boat, one near the village.
+	var cf1 := Campfire.instantiate()
+	cf1.position = Vector3(-4, 0, 6)
+	_content.add_child(cf1)
+	var cf2 := Campfire.instantiate()
+	cf2.position = Vector3(20, 0, 2)
+	_content.add_child(cf2)
+
 
 func _spawn_item(id: String, qty: int, pos: Vector3) -> void:
 	var it := WorldItem.instantiate()
@@ -177,13 +189,24 @@ func _spawn_enemy(enemy_name: String, hp: float, dmg: float, spd: float,
 func _setup_quest() -> void:
 	QuestManager.set_main_quest("repair_boat")
 	QuestManager.add_objective("Search the wrecked boat")
-	# Make a few starter recipes visible so crafting is usable this island.
-	for rid in ["poison_dart", "health_tonic", "stamina_shot"]:
+	# Make the starter recipes visible so crafting is usable this island.
+	for rid in ["wooden_club", "stone_axe", "spear", "poison_dart", "health_tonic", "stamina_shot"]:
 		QuestManager.unlock_recipe(rid)
 
 
 func _on_snake_died(_enemy: Node) -> void:
-	QuestManager.complete_objective("Survive: find food and defeat a snake")
+	QuestManager.complete_objective("Defeat a snake in the jungle")
+
+
+func _on_objective_added(objective_id: String) -> void:
+	UIManager.notice("New task: " + objective_id)
+
+
+func _on_item_added(item_id: String, _qty: int) -> void:
+	# Completing the "craft a weapon" step when the player obtains any weapon.
+	var data := InventoryManager.get_item_data(item_id)
+	if data and data.category == ItemData.Category.WEAPON:
+		QuestManager.complete_objective("Gather sticks/stones and craft a weapon (press K)")
 
 
 func _on_game_state_changed(new_state: int) -> void:

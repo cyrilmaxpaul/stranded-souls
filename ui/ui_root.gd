@@ -5,7 +5,7 @@ extends CanvasLayer
 ## and manages modal state (opening a modal pauses gameplay; closing the last one
 ## resumes). Registers itself with UIManager on _ready.
 
-const MODAL_SCREENS := ["inventory", "crafting", "pause", "store"]
+const MODAL_SCREENS := ["inventory", "crafting", "pause", "store", "map"]
 
 ## A Control directly under a CanvasLayer does NOT stretch to the viewport, so we
 ## host everything under this one, which we size to the viewport (and keep synced
@@ -47,6 +47,7 @@ func _ready() -> void:
 	_screens["inventory"] = _add_screen(InventoryUI.new())
 	_screens["crafting"] = _add_screen(CraftingUI.new())
 	_screens["store"] = _add_screen(StoreUI.new())
+	_screens["map"] = _add_screen(MapUI.new())
 	_screens["pause"] = _add_screen(PauseMenu.new())
 	_screens["main_menu"] = _add_screen(MainMenu.new())
 
@@ -109,6 +110,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_crafting") and GameManager.state == GameManager.GameState.PLAYING:
 		UIManager.crafting_at_station = false
 		toggle_screen("crafting")
+	elif event.is_action_pressed("toggle_map") and GameManager.state == GameManager.GameState.PLAYING:
+		toggle_screen("map")
 
 
 # --- UIManager interface ---------------------------------------------------
@@ -161,6 +164,11 @@ func hide_cinematic_bars() -> void:
 func set_objective_text(text: String) -> void:
 	if _hud:
 		_hud.set_objective_text(text)
+
+
+func set_interact_prompt(text: String) -> void:
+	if _hud:
+		_hud.set_interact_prompt(text)
 
 
 func show_notice(text: String) -> void:

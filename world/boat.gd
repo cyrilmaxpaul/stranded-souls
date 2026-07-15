@@ -18,6 +18,15 @@ var _repaired: bool = false
 
 func _ready() -> void:
 	add_to_group("interactable")
+	WorldLabel.attach(self, "Wrecked Ship", 2.4)
+
+
+func interact_label() -> String:
+	if not _searched:
+		return "Search Wrecked Ship"
+	elif not _repaired:
+		return "Repair Boat"
+	return "Depart"
 
 
 func interact(_player: Node) -> void:
@@ -33,9 +42,10 @@ func _search() -> void:
 		InventoryManager.add_item(id, SEARCH_LOOT[id])
 	InventoryManager.add_credits(20)  # some loose change to start trading
 	AudioManager.play_sfx("res://audio/sfx/pickup.wav")
-	UIManager.notice("Searched the wreck: found supplies.")
+	UIManager.notice("Searched the wreck: found supplies & some credits.")
 	QuestManager.complete_objective("Search the wrecked boat")
-	QuestManager.add_objective("Survive: find food and defeat a snake")
+	QuestManager.add_objective("Gather sticks/stones and craft a weapon (press K)")
+	QuestManager.add_objective("Defeat a snake in the jungle")
 	QuestManager.add_objective("Trade at the village store for boat parts")
 	searched.emit()
 
