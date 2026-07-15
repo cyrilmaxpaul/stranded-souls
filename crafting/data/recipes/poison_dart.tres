@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Recipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://crafting/recipe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "poison_dart"
+display_name = "Poison Dart"
+category = 0
+ingredients = {
+"stick": 1,
+"venom": 1
+}
+result_item_id = "poison_dart"
+result_quantity = 1
+craft_time = 2.0
+requires_station = false

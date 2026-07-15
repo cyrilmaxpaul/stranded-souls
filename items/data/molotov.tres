@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "molotov"
+display_name = "Molotov"
+description = "Thrown explosive. Area damage plus burning."
+category = 2
+weight = 0.6
+trade_value = 20
+color = Color(0.9, 0.4, 0.1, 1)

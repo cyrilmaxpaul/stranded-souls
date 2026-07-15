@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "stone"
+display_name = "Stone"
+description = "Throwing weapon and crafting material."
+category = 1
+weight = 0.6
+trade_value = 2
+color = Color(0.5, 0.5, 0.5, 1)

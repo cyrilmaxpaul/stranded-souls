@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "metal_scrap"
+display_name = "Metal Scrap"
+description = "Bits of scrap metal. Used in a silencer."
+category = 1
+weight = 0.4
+trade_value = 6
+color = Color(0.45, 0.45, 0.5, 1)

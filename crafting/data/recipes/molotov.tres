@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Recipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://crafting/recipe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "molotov"
+display_name = "Molotov"
+category = 3
+ingredients = {
+"bottle": 1,
+"cloth": 1,
+"fuel": 1
+}
+result_item_id = "molotov"
+result_quantity = 1
+craft_time = 2.5
+requires_station = false

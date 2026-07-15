@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hide"
+display_name = "Hide"
+description = "Animal hide. Used to craft armor padding."
+category = 1
+weight = 0.6
+trade_value = 10
+color = Color(0.55, 0.4, 0.3, 1)

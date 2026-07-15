@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Weapon" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/weapon.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "knife"
+display_name = "Knife"
+weapon_type = 0
+damage = 12.0
+attack_speed = 3.0
+attack_range = 1.8
+noise = 0.1

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PlayerStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://player/player_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Kael"
+max_health = 150.0
+current_health = 150.0
+max_hunger = 100.0
+current_hunger = 100.0
+max_stamina = 100.0
+current_stamina = 100.0
+attack_power = 16.0
+move_speed = 4.5
+sprint_speed = 7.0
+jump_force = 10.0
+can_solve_puzzles = false
+stealth_bonus = 0.0

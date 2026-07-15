@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "red_berry"
+display_name = "Red Berry"
+description = "Poisonous! Eating it costs health. Used in some recipes."
+category = 0
+weight = 0.1
+trade_value = 2
+effect_type = 4
+effect_amount = 20.0
+color = Color(0.8, 0.1, 0.15, 1)

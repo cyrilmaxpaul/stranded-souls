@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Weapon" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/weapon.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "poison_dart"
+display_name = "Poison Dart"
+weapon_type = 1
+damage = 5.0
+attack_speed = 1.5
+attack_range = 15.0
+noise = 0.0
+dot_damage = 3.0
+dot_duration = 10.0

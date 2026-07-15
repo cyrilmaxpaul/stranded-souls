@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "stamina_shot"
+display_name = "Stamina Shot"
+description = "Instantly restores stamina."
+category = 3
+weight = 0.2
+trade_value = 12
+effect_type = 3
+effect_amount = 50.0
+color = Color(0.9, 0.85, 0.2, 1)

@@ -1,0 +1,46 @@
+# ============================================================
+#  Stranded Souls — .gitignore
+#  SECURITY: nothing in the "Secrets / signing" block below may
+#  EVER be committed. These files carry credentials that would
+#  compromise the app if leaked publicly.
+# ============================================================
+
+# --- Secrets / signing material (NEVER COMMIT) ---------------
+export_presets.cfg          # holds Android keystore + password fields
+*.keystore                  # Android signing keystore
+*.jks                       # Java keystore
+*.p12                       # PKCS#12 cert bundle
+*.pem
+*.cert
+*.cer
+*.der
+*.mobileprovision           # iOS provisioning profiles
+*.p8                        # Apple auth keys
+/secrets/                   # any local secret material
+.env
+.env.*
+*.secret
+
+# --- Godot editor cache / generated --------------------------
+.godot/
+.import/
+export.cfg
+android/build/
+*.translation
+
+# --- Build / export output -----------------------------------
+/builds/
+/export/
+*.apk
+*.aab
+*.ipa
+*.pck
+*.zip
+
+# --- OS / editor cruft ---------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/

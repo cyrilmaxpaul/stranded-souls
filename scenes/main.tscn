@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://world/test_level.tscn" id="2_level"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://ui/ui_root.tscn" id="4_ui"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldManager" type="Node3D" parent="."]
+
+[node name="TestLevel" parent="WorldManager" instance=ExtResource("2_level")]
+
+[node name="PlayerManager" type="Node3D" parent="."]
+
+[node name="Player" parent="PlayerManager" instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="UIRoot" parent="." instance=ExtResource("4_ui")]

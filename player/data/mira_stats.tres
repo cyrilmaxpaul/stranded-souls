@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PlayerStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://player/player_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Mira"
+max_health = 100.0
+current_health = 100.0
+max_hunger = 100.0
+current_hunger = 100.0
+max_stamina = 150.0
+current_stamina = 150.0
+attack_power = 8.0
+move_speed = 6.0
+sprint_speed = 9.5
+jump_force = 10.0
+can_solve_puzzles = true
+stealth_bonus = 3.0

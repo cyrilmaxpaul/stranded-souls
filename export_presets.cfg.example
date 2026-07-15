@@ -1,0 +1,53 @@
+; ============================================================
+;  TEMPLATE ONLY — copy to `export_presets.cfg` and fill locally.
+;  The real `export_presets.cfg` is gitignored because Godot stores
+;  keystore paths and PASSWORDS in it as plaintext. NEVER commit it.
+;  Leave every secret field blank here.
+; ============================================================
+
+[preset.0]
+
+name="Android"
+platform="Android"
+runnable=true
+export_filter="all_resources"
+export_path="builds/stranded_souls.apk"
+
+[preset.0.options]
+
+package/unique_name="io.standardinsights.strandedsouls"
+package/name="Stranded Souls"
+version/code=1
+version/name="0.1.0"
+
+; --- Signing: fill these ONLY in your local, untracked file ---
+keystore/debug=""
+keystore/debug_user=""
+keystore/debug_password=""
+keystore/release=""            ; path to your LOCAL .keystore (gitignored)
+keystore/release_user=""       ; keystore alias
+keystore/release_password=""   ; NEVER paste a real password into a tracked file
+
+; --- Mobile architecture ---
+architectures/arm64-v8a=true
+architectures/armeabi-v7a=false
+architectures/x86_64=false
+
+
+[preset.1]
+
+name="iOS"
+platform="iOS"
+runnable=true
+export_filter="all_resources"
+export_path="builds/stranded_souls.ipa"
+
+[preset.1.options]
+
+application/bundle_identifier="io.standardinsights.strandedsouls"
+application/name="Stranded Souls"
+application/short_version="0.1.0"
+application/version="1"
+; Provisioning profile / team id are supplied locally, never committed.
+application/provisioning_profile_uuid_release=""
+application/app_store_team_id=""

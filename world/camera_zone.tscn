@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/camera_zone.gd" id="1_cz"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cz"]
+size = Vector3(6, 4, 6)
+
+[node name="CameraZone" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+monitoring = true
+script = ExtResource("1_cz")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("BoxShape3D_cz")

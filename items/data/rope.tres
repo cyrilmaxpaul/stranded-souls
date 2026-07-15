@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rope"
+display_name = "Rope"
+description = "Crafting material."
+category = 1
+weight = 0.3
+trade_value = 10
+color = Color(0.75, 0.65, 0.4, 1)

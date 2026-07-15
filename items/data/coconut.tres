@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "coconut"
+display_name = "Coconut"
+description = "Edible fruit. Restores hunger and a little health."
+category = 0
+weight = 0.5
+trade_value = 8
+effect_type = 1
+effect_amount = 20.0
+color = Color(0.5, 0.35, 0.2, 1)

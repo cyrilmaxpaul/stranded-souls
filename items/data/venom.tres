@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "venom"
+display_name = "Venom"
+description = "Snake venom. Used to craft poison darts."
+category = 1
+weight = 0.1
+trade_value = 8
+color = Color(0.4, 0.8, 0.2, 1)

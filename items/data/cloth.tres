@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "cloth"
+display_name = "Cloth"
+description = "Scrap of fabric. Used in explosives."
+category = 1
+weight = 0.2
+trade_value = 4
+color = Color(0.8, 0.78, 0.7, 1)

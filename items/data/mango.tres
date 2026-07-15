@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "mango"
+display_name = "Mango"
+description = "Edible fruit. Restores hunger."
+category = 0
+weight = 0.3
+trade_value = 5
+effect_type = 1
+effect_amount = 15.0
+color = Color(0.95, 0.6, 0.1, 1)
