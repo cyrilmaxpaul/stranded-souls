@@ -104,7 +104,7 @@ func _refresh_sell() -> void:
 		row.add_child(name_lbl)
 		var btn := Button.new()
 		btn.text = "Sell (%d)" % value
-		var id := item_id
+		var id: String = item_id
 		btn.pressed.connect(func(): _sell(id))
 		row.add_child(btn)
 		_sell_list.add_child(row)
@@ -129,7 +129,7 @@ func _refresh_buy() -> void:
 		var btn := Button.new()
 		btn.text = "Buy (%d)" % cost
 		btn.disabled = InventoryManager.credits < cost
-		var id := item_id
+		var id: String = item_id
 		var c := cost
 		btn.pressed.connect(func(): _buy(id, c))
 		row.add_child(btn)
